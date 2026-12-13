@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>加密貨幣行情追蹤與分析</title>
+<meta name="claude:search" content="加密貨幣行情追蹤與分析網站，含前 50 大市值行情表、主要幣種 K 線與技術指標、多幣比較與相關係數、比特幣減半週期與長期指標、市值熱力圖、持倉試算與定期定額回測。介面為白底或深色底的地鐵路線風格，報價可切換美元與新台幣，漲跌顏色可選台灣或國際慣例。類似 CoinGecko、CoinMarketCap 與 TradingView 的行情儀表板。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#0e1116,#e8ecf2);--mut:light-dark(#5b6472,#9aa4b2);--line:light-dark(#e3e7ee,#262d39);--card:light-dark(#f4f6f9,#151a22);--blue:light-dark(#0a5cff,#5b95ff);--amber:#ffb400;--up:#e6261f;--dn:#00a05a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+a{color:var(--blue)}
+h1{font:900 clamp(28px,4.6vw,48px)/1.08 Figtree,"Noto Sans TC",sans-serif;margin:0 0 10px;letter-spacing:-.01em}
+h2{font:800 clamp(22px,2.6vw,30px)/1.15 Figtree,"Noto Sans TC",sans-serif;margin:0 0 6px}
+h3{font:700 18px/1.3 Figtree,"Noto Sans TC",sans-serif;margin:0 0 8px}
+p{margin:0 0 10px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+header{background:var(--bg);border-bottom:1px solid var(--line);z-index:20}
+@media(min-width:900px){header{position:sticky;top:0}}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-top:12px}
+.brand{font:900 20px/1 Figtree,"Noto Sans TC";display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand i{width:22px;height:22px;border-radius:50%;border:6px solid var(--blue);display:inline-block}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:none;color:var(--mut);font:600 14px Figtree,"Noto Sans TC";padding:0 14px;min-height:36px;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.metro{display:flex;gap:0;overflow-x:auto;padding:14px 0 10px;scrollbar-width:none;position:relative}
+.metro a{flex:none;position:relative;text-decoration:none;color:var(--mut);font:600 15px "Noto Sans TC",Figtree;padding:22px 14px 4px;text-align:center;min-width:76px}
+.metro a::before{content:"";position:absolute;left:0;right:0;top:8px;height:6px;background:var(--c,var(--blue))}
+.metro a::after{content:"";position:absolute;left:50%;top:3px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--bg);border:4px solid var(--c,var(--blue))}
+.metro a.on{color:var(--ink)}.metro a.on::after{background:var(--c,var(--blue));transform:scale(1.25)}
+button,select,input{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 14px;min-height:44px;cursor:pointer;font-weight:600}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip{border:1px solid var(--line);background:none;border-radius:999px;padding:0 14px;min-height:38px;cursor:pointer;font-weight:600;color:var(--mut)}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+input[type=text],input[type=number],input[type=date],select{font-size:16px;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:0 12px}
+label{font-size:14px;color:var(--mut);display:grid;gap:4px}
+main section{padding:26px 0 56px}
+.band{background:var(--blue);color:#fff;margin-top:-26px;padding:30px 0 26px}
+.band .mut{color:#dbe6ff}
+.mut{color:var(--mut)}.sm{font-size:13px}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin:18px 0 0}
+.kpi{background:rgba(255,255,255,.12);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font:800 clamp(22px,2.4vw,28px)/1.15 Figtree}
+.kpi span{font-size:13px}
+.card{background:var(--card);border-radius:16px;padding:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.chart{height:420px;width:100%}
+.chart.s{height:170px}.chart.m{height:300px}
+.hero{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:16px;margin-top:18px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:13px;color:var(--mut);font-weight:600}
+th.l,td.l{text-align:left}
+th[data-k]{cursor:pointer}th[data-k]:hover{color:var(--ink)}
+tbody tr:hover{background:var(--card)}
+.name{display:flex;align-items:center;gap:8px}.name small{color:var(--mut)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.star{background:none;border:0;cursor:pointer;font-size:20px;color:var(--mut);min-width:36px;min-height:36px}
+.star.on{color:var(--amber)}
+.tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--mut)}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) minmax(0,1fr) 4.6em;align-items:center;gap:6px;font-size:14px}
+.bar .neg{display:flex;justify-content:flex-end}.bar i{display:block;height:16px;border-radius:4px}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.stat div{background:var(--bg);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font:800 20px/1.2 Figtree}.stat span{font-size:13px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.sig li{margin:4px 0}
+.heat td{font-size:13px;padding:6px 5px;text-align:center}
+#tree{position:relative;height:min(70vh,620px);border-radius:14px;overflow:hidden}
+#tree div{position:absolute;border:2px solid var(--bg);color:#fff;padding:6px;overflow:hidden;font-size:13px;line-height:1.25}
+#tree b{display:block;font-size:clamp(12px,1.6vw,22px)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mut);margin:8px 0}
+.legend span{display:flex;align-items:center;gap:6px}
+.ai{border-left:6px solid var(--amber);padding:14px 18px;background:var(--card);border-radius:0 16px 16px 0}
+.ai ul{margin:6px 0 0;padding-left:1.2em}.ai li{margin:6px 0}
+.load{padding:60px 0;text-align:center;color:var(--mut)}
+footer{border-top:6px solid var(--blue);padding:22px 0 40px;font-size:13px;color:var(--mut)}
+.gauge text{fill:var(--ink)}
+.ls{display:flex;height:14px;border-radius:4px;overflow:hidden;min-width:90px;background:var(--line)}
+.ls i{display:block;height:100%}
+.news{display:grid;gap:12px}
+.nitem{background:var(--card);border-radius:14px;padding:14px 16px}
+.nitem h4{margin:6px 0 4px;font-size:16px;line-height:1.4}
+.nitem p{margin:0;color:var(--mut);font-size:14px;line-height:1.6}
+.nmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--mut)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.chart{height:340px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top">
+  <div class="brand"><i></i>加密行情站</div>
+  <div class="seg" id="curSeg" aria-label="報價幣別"><button data-v="USD">美元</button><button data-v="TWD">新台幣</button></div>
+  <div class="seg" id="colSeg" aria-label="漲跌顏色"><button data-v="tw">紅漲綠跌</button><button data-v="intl">綠漲紅跌</button></div>
+ </div>
+ <nav class="metro" id="nav">
+  <a href="#overview" style="--c:#0a5cff">總覽</a>
+  <a href="#market" style="--c:#0a5cff">行情</a>
+  <a href="#deriv" style="--c:#8b5cf6">衍生品</a>
+  <a href="#news" style="--c:#8b5cf6">新聞</a>
+  <a href="#coin" style="--c:#e6261f">個幣分析</a>
+  <a href="#compare" style="--c:#e6261f">比較</a>
+  <a href="#cycle" style="--c:#ffb400">比特幣週期</a>
+  <a href="#heatmap" style="--c:#ffb400">熱力圖</a>
+  <a href="#portfolio" style="--c:#00a05a">持倉</a>
+  <a href="#tools" style="--c:#00a05a">工具</a>
+  <a href="#about" style="--c:#5b6472">資料來源</a>
+ </nav>
+</div></header>
+
+<main>
+<div class="load wrap" id="loading">正在載入行情資料…</div>
+
+<section id="v-overview" hidden>
+ <div class="band"><div class="wrap">
+  <h1 id="ovTitle">市場概況</h1>
+  <p class="mut" id="ovSub"></p>
+  <div class="kpis" id="ovKpi"></div>
+ </div></div>
+ <div class="wrap">
+  <div class="hero">
+   <div class="card"><div class="row" style="justify-content:space-between"><h3>比特幣近一年日 K 線</h3><span class="sm mut">藍線 50 日均線、黃線 200 日均線</span></div><div class="chart" id="ovChart"></div></div>
+   <div class="card"><h3>恐懼與貪婪指數</h3><div id="gauge"></div><div id="fngHist"></div></div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+   <div class="card"><div class="row" style="justify-content:space-between"><h3>主要幣種漲跌</h3><div class="chips" id="perfTabs" style="margin:0"></div></div><div class="bars" id="perfBars"></div></div>
+   <div class="ai">
+    <h3>市場解析（2026 年 12 月 13 日）</h3>
+    <p><b>結論：市場處於深度回檔後的極度恐懼區，近一週出現小幅反彈，但中期趨勢仍偏空。</b></p>
+    <ul>
+     <li><b>原因：</b>比特幣 30 天跌約 30%、90 天跌約 39%，距 2025 年 10 月 6 日高點 $124,720 仍低約 62%；以太幣距高點約 70%，多數主流幣距高點超過 75%。</li>
+     <li><b>現況：</b>恐懼貪婪指數 7（昨日 5、上週 9、上月 28）。主要幣 RSI 多落在 31 到 37，接近超賣但多數尚未跌破 30。萊特幣 7 天漲約 16%，相對強勢。</li>
+     <li><b>觀察重點：</b>比特幣 52 週低點約 $43,000 是近期最近的參考低點；價格回到 50 日均線（約 $64,300）上方，才較像止跌訊號；200 日均線約 $69,700。</li>
+     <li><b>風險：</b>比特幣 30 天年化波動約 85%，遠高於股市。使用槓桿時，短線劇烈震盪容易觸發強制平倉。</li>
+    </ul>
+    <p class="sm mut">以上由網站資料計算後整理，屬推論與觀察，不是投資建議。</p>
+   </div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>技術面訊號一覽</h3><div class="scroll"><table class="stack" id="sigTable"></table></div><p class="sm mut">黃金交叉：50 日均線在 200 日均線上方；死亡交叉：相反。RSI 低於 30 為超賣區、高於 70 為超買區。LINK 只有 2024 年 12 月起的日線，距高點以這段期間計算。</p></div>
+  <div class="grid2" style="margin-top:16px">
+   <div class="card"><div class="row" style="justify-content:space-between"><h3>衍生品快照</h3><a class="sm" href="#deriv">看完整衍生品 →</a></div><div class="stat" id="ovDer"></div></div>
+   <div class="card"><div class="row" style="justify-content:space-between"><h3>最新新聞</h3><a class="sm" href="#news">看全部新聞 →</a></div><div id="ovNews"></div></div>
+  </div>
+ </div>
+</section>
+
+<section id="v-market" hidden><div class="wrap">
+ <h2>前 50 大市值行情</h2>
+ <p class="mut sm" id="mkMeta"></p>
+ <div class="row">
+  <label style="flex:1 1 220px">搜尋<input type="text" id="mkQ" placeholder="名稱或代號，例如 SOL"></label>
+  <label><span>顯示</span><select id="mkShow"><option value="all">全部</option><option value="nostable">隱藏穩定幣與代幣化資產</option><option value="watch">只看自選</option></select></label>
+ </div>
+ <div class="chips" id="mkCats"></div>
+ <div class="scroll"><table class="stack" id="mkTable"></table></div>
+ <p class="sm mut">7 天走勢與漲跌只對有完整日線的 10 個主要幣計算；點名稱可進入個幣分析。星號加入自選，存在這台裝置的瀏覽器。</p>
+</div></section>
+
+<section id="v-deriv" hidden><div class="wrap">
+ <h2>衍生品市場</h2>
+ <p class="mut">永續合約的資金費率、未平倉量、爆倉金額，加上美國比特幣現貨 ETF 資金流，用來看槓桿與資金的溫度。</p>
+ <div class="stat" id="dvKpi" style="margin:12px 0 16px"></div>
+ <div class="ai">
+  <h3>衍生品解讀（2026 年 12 月 13 日）</h3>
+  <p><b>結論：槓桿在 12 月上旬已大量出清，目前衍生品情緒接近中性，沒有過熱跡象，但現貨 ETF 資金仍偏流出。</b></p>
+  <ul>
+   <li><b>資金費率：</b>比特幣約 +0.0010%、以太幣約 -0.0006%（每 8 小時），接近零，表示多空雙方都沒有付出高額成本追價。ADA、AAVE、UNI、BNB、AVAX 為負值，空方略占上風。</li>
+   <li><b>未平倉量：</b>比特幣全市場約 $363 億（約 75.1 萬枚），24 小時增加約 0.8%，大致持平；12 月 12 日反彈時有新倉回流。</li>
+   <li><b>爆倉：</b>過去 24 小時比特幣空單爆倉約 $6,772 萬、多單約 $1,313 萬，反彈過程主要擠壓空單。第四季到 12 月 10 日，比特幣多單累計爆倉約 $99.7 億，是 2020 年以來第二高。</li>
+   <li><b>ETF 資金：</b>最近 10 個交易日合計淨流出約 $12.3 億，12 月 10、11 日連兩天流出，現貨買盤仍弱。</li>
+   <li><b>觀察重點：</b>若價格上漲時資金費率明顯轉正（例如高於 0.03%）且未平倉快速增加，代表追價槓桿回來，回檔風險會升高；ETF 轉為連續淨流入，才較像中期資金回流。</li>
+  </ul>
+  <p class="sm mut">以上依頁面資料整理，屬推論與觀察，不是投資建議。各項資料擷取時間不同，詳見每張卡片下方。</p>
+ </div>
+ <div class="card" style="margin-top:16px"><div class="row" style="justify-content:space-between"><h3>永續合約：未平倉量與資金費率</h3><div class="chips" id="dvSort" style="margin:0"></div></div>
+  <div class="scroll"><table class="stack" id="dvPerp"></table></div>
+  <p class="sm mut" id="dvPerpNote"></p></div>
+ <div class="grid2" style="margin-top:16px">
+  <div class="card"><h3>比特幣未平倉量：各交易所</h3><div class="bars" id="dvOi"></div><p class="sm mut" id="dvOiNote"></p></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h3>爆倉金額：多單與空單</h3><div class="chips" id="dvLiqW" style="margin:0"></div></div><div class="scroll"><table class="stack" id="dvLiq"></table></div><div class="legend"><span><i class="dot" style="background:var(--dn)"></i>多單爆倉</span><span><i class="dot" style="background:var(--up)"></i>空單爆倉</span></div><p class="sm mut" id="dvLiqNote"></p></div>
+ </div>
+ <div class="card" style="margin-top:16px"><h3>美國比特幣現貨 ETF 每日淨流（百萬美元）</h3>
+  <div class="grid2"><div class="bars" id="dvEtf"></div><div class="scroll"><table class="stack" id="dvEtfT"></table></div></div>
+  <p class="sm mut" id="dvEtfNote"></p></div>
+</div></section>
+
+<section id="v-news" hidden><div class="wrap" style="max-width:960px">
+ <h2>加密貨幣新聞</h2>
+ <p class="mut" id="nwMeta"></p>
+ <div class="ai" style="margin:12px 0 16px">
+  <h3>本週重點</h3>
+  <ul>
+   <li><b>總經壓力：</b>12 月 10 日聯準會會議偏鷹、通膨數據壓抑降息預期，比特幣跌破 5 萬美元，11 日再受 AI 融資疑慮拖累跌破 4.7 萬。</li>
+   <li><b>槓桿出清：</b>第四季比特幣多單爆倉接近 100 億美元，12 日反彈主要是空單被擠壓。</li>
+   <li><b>錢包安全：</b>Ledger 確認 Taproot 漏洞並擴大到 7 個應用。用 Ledger 的話，建議確認比特幣 App 已更新到 2.6.0 以上。</li>
+   <li><b>抗量子升級：</b>以太坊、Zcash、Tezos、歐洲央行都在討論，已成為今年底的共同議題，也被部分人拿來解釋比特幣的壓力。</li>
+  </ul>
+ </div>
+ <div class="chips" id="nwCats"></div>
+ <div class="news" id="nwList"></div>
+ <p class="sm mut" style="margin-top:14px">標題與摘要為本站以中文改寫，內容是各媒體的報導，不代表事實已經確認。點來源名稱可前往該媒體。</p>
+</div></section>
+
+<section id="v-coin" hidden><div class="wrap">
+ <div class="chips" id="coinPick"></div>
+ <div class="row" style="justify-content:space-between;align-items:center;margin:6px 0 4px">
+  <div><h2 id="cName"></h2><div id="cPrice" style="font:800 clamp(28px,4vw,40px)/1.1 Figtree"></div><div id="cSub" class="mut sm"></div></div>
+  <button class="star" id="cStar" aria-label="加入自選">☆</button>
+ </div>
+ <div class="card">
+  <div class="row" style="justify-content:space-between">
+   <div class="chips" id="cRange" style="margin:0"></div>
+   <div class="chips" id="cOpt" style="margin:0"></div>
+  </div>
+  <div class="chart" id="cChart"></div>
+  <h3 style="margin-top:12px">RSI（14）</h3><div class="chart s" id="cRsi"></div>
+  <h3 style="margin-top:12px">MACD（12, 26, 9）</h3><div class="chart s" id="cMacd"></div>
+ </div>
+ <div class="grid2" style="margin-top:16px">
+  <div class="card"><h3>關鍵數據</h3><div class="stat" id="cStats"></div></div>
+  <div class="card"><h3>技術面摘要</h3><ul class="sig" id="cSig"></ul><p class="sm mut">依均線、RSI、MACD 規則自動判讀，僅供參考。</p></div>
+ </div>
+ <div class="card" style="margin-top:16px"><h3>每月報酬熱力表</h3><div class="scroll"><table class="heat" id="cHeat"></table></div></div>
+</div></section>
+
+<section id="v-compare" hidden><div class="wrap">
+ <h2>多幣比較</h2>
+ <p class="mut">把起點設為 0%，比較同一段期間的累積漲跌。</p>
+ <div class="chips" id="cmpPick"></div>
+ <div class="chips" id="cmpRange"></div>
+ <div class="card"><div class="chart" id="cmpChart"></div></div>
+ <div class="grid2" style="margin-top:16px">
+  <div class="card"><h3>90 天日報酬相關係數</h3><div class="scroll"><table class="heat" id="corr"></table></div><p class="sm mut">越接近 1 代表走勢越同步，分散效果越小。</p></div>
+  <div class="card"><h3>近一年風險與報酬</h3><div class="scroll"><table class="stack" id="rr"></table></div><p class="sm mut">夏普比率以無風險利率 0 計算，用年化報酬除以年化波動。</p></div>
+ </div>
+</div></section>
+
+<section id="v-cycle" hidden><div class="wrap">
+ <h2>比特幣週期與長期指標</h2>
+ <p class="mut">用價格本身推算的長期指標，常被拿來判斷週期位置。</p>
+ <div class="stat" id="cyKpi" style="margin:12px 0 16px"></div>
+ <div class="card"><h3>減半後走勢疊圖（以減半當日為 1 倍，對數座標）</h3><div class="legend" id="cyLeg"></div><div class="chart" id="cyChart"></div></div>
+ <div class="card" style="margin-top:16px"><h3>各次減半後表現</h3><div class="scroll"><table class="stack" id="cyTable"></table></div></div>
+ <div class="card" style="margin-top:16px"><h3>對數迴歸彩虹帶</h3><p class="sm mut">以 2011 年起的價格對「創世區塊後天數」做對數迴歸，再依歷史偏離幅度切成 8 個色帶。目前所在色帶：<b id="rbZone"></b>。這只是模型分段，不代表價格一定回到中間色帶。</p><div class="chart" id="rbChart"></div><div class="legend" id="rbLeg"></div></div>
+ <div class="grid2" style="margin-top:16px">
+  <div class="card"><h3>梅耶倍數（價格 ÷ 200 日均線）</h3><p class="sm mut">低於 0.8 歷史上多屬低檔，高於 2.4 多屬過熱。</p><div class="chart m" id="myChart"></div></div>
+  <div class="card"><h3>Pi 循環與 200 週均線</h3><p class="sm mut">111 日均線上穿 350 日均線兩倍時，歷史上接近週期高點；200 週均線常被視為長期底部參考。</p><div class="chart m" id="piChart"></div><div id="piLeg"></div></div>
+ </div>
+</div></section>
+
+<section id="v-heatmap" hidden><div class="wrap">
+ <h2>市值熱力圖</h2>
+ <p class="mut">方塊大小代表市值，顏色代表類別。</p>
+ <div class="chips" id="trOpt"></div>
+ <div class="legend" id="trLeg"></div>
+ <div id="tree"></div>
+ <div class="card" style="margin-top:16px"><h3>類別市值占比</h3><div class="bars" id="catBars"></div></div>
+</div></section>
+
+<section id="v-portfolio" hidden><div class="wrap">
+ <h2>持倉試算</h2>
+ <p class="mut">輸入持有數量與平均成本，計算目前市值與損益。資料只存在這台裝置的瀏覽器。</p>
+ <form class="row card" id="pfForm">
+  <label style="flex:1 1 180px">幣種<select id="pfCoin"></select></label>
+  <label style="flex:1 1 140px">數量<input type="number" id="pfQty" step="any" min="0" required></label>
+  <label style="flex:1 1 160px"><span id="pfCostL">平均成本</span><input type="number" id="pfCost" step="any" min="0" required></label>
+  <button class="btn pri" type="submit">加入</button>
+ </form>
+ <div class="stat" id="pfSum" style="margin:16px 0"></div>
+ <div class="scroll"><table class="stack" id="pfTable"></table></div>
+ <p id="pfUndo"></p>
+ <div class="grid2" style="margin-top:16px">
+  <div class="card"><h3>配置比例</h3><div class="bars" id="pfAlloc"></div></div>
+  <div class="card"><h3>自選清單</h3><div id="wlList"></div></div>
+ </div>
+</div></section>
+
+<section id="v-tools" hidden><div class="wrap">
+ <h2>工具</h2>
+ <div class="grid2">
+  <div class="card">
+   <h3>幣價換算</h3>
+   <div class="row">
+    <label style="flex:1 1 120px">數量<input type="number" id="cvAmt" value="1" step="any"></label>
+    <label style="flex:1 1 160px">幣種<select id="cvCoin"></select></label>
+   </div>
+   <div class="stat" id="cvOut" style="margin-top:12px"></div>
+   <div class="row" style="margin-top:12px">
+    <label style="flex:1 1 140px">新台幣金額<input type="number" id="cvTwd" value="10000" step="any"></label>
+   </div>
+   <p id="cvBack" style="margin-top:8px"></p>
+  </div>
+  <div class="card">
+   <h3>定期定額回測</h3>
+   <div class="row">
+    <label style="flex:1 1 130px">幣種<select id="dcCoin"></select></label>
+    <label style="flex:1 1 130px">每期新台幣<input type="number" id="dcAmt" value="5000" step="100" min="1"></label>
+    <label style="flex:1 1 110px">頻率<select id="dcFreq"><option value="m">每月</option><option value="w">每週</option></select></label>
+    <label style="flex:1 1 160px">開始日<input type="date" id="dcStart" value="2022-01-01"></label>
+   </div>
+   <div class="stat" id="dcOut" style="margin-top:12px"></div>
+   <div class="chart m" id="dcChart" style="margin-top:10px"></div>
+   <p class="sm mut">以美元價格換算，匯率固定用最新美元兌台幣，不含手續費與歷史匯率變動。</p>
+  </div>
+ </div>
+</div></section>
+
+<section id="v-about" hidden><div class="wrap" style="max-width:860px">
+ <h2>資料來源與說明</h2>
+ <div class="scroll"><table class="stack" id="srcTable"></table></div>
+ <h3 style="margin-top:22px">目前還沒有的資料</h3>
+ <ul>
+  <li>多空比、各交易所資金費率、選擇權數據：CoinGlass 這些頁面需瀏覽器載入，擷取不到；資金費率改用 CoinGecko 的加權值。</li>
+  <li>以太幣各交易所未平倉量：來源頁面擷取失敗。</li>
+  <li>新聞情緒分數：Alpha Vantage 新聞端點需付費方案；新聞改為人工整理的標題與摘要。</li>
+  <li>鏈上數據（交易所流入流出、活躍地址等）。</li>
+  <li>BNB、TRON 等幣的歷史日線：Alpha Vantage 不提供，所以只出現在行情表與熱力圖。</li>
+  <li>行情表的 24 小時與 7 天漲跌：來源頁面擷取時沒有正負號，為避免標錯方向而不顯示，改用 10 個主要幣自行計算的漲跌。</li>
+  <li>即時報價：這是固定時間點的快照，不會自動更新。</li>
+ </ul>
+ <h3 style="margin-top:22px">免責聲明</h3>
+ <p>本網站內容僅供資訊參考，不構成任何投資建議或買賣邀約。加密貨幣價格波動劇烈，可能損失全部本金，請自行判斷並承擔風險。</p>
+ <p class="sm mut">圖表由 <a href="https://www.tradingview.com/lightweight-charts/">TradingView Lightweight Charts™</a> 繪製，Copyright © 2024 TradingView, Inc.</p>
+</div></section>
+</main>
+<footer><div class="wrap" id="foot">非投資建議。資料為固定時間點快照。</div></footer>
+
+<script src="lwc.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D=null,cur=LS.get('cur','USD'),cmode=LS.get('cmode','tw');
+let watch=new Set(LS.get('watch',['BTC','ETH'])),port=LS.get('port',[]),lastDel=null;
+let curCoin=LS.get('coin','BTC'),cRange=LS.get('crange','1Y'),cOpts=new Set(LS.get('copts',['MA','VOL']));
+let perfK='7D',mkSort={k:'r',d:1},mkCat='全部',cmpSel=new Set(LS.get('cmp',['BTC','ETH','SOL','XRP'])),cmpR='1Y',trNoStable=true;
+const ORDER=['BTC','ETH','XRP','SOL','DOGE','ADA','LINK','LTC','AVAX','DOT'];
+const CC={BTC:'#f7931a',ETH:'#627eea',XRP:'#23292f',SOL:'#9945ff',DOGE:'#c2a633',ADA:'#0033ad',LINK:'#2a5ada',LTC:'#345d9d',AVAX:'#e84142',DOT:'#e6007a'};
+const CAT={'L1':'#0a5cff','穩定幣':'#7a8494','交易所幣':'#d99a00','DeFi':'#8b5cf6','迷因':'#e0407b','支付':'#0e9aa7','RWA':'#8a5a2b','隱私':'#3d4a5c','AI':'#00a05a','其他':'#a0a8b5'};
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+const UPC=()=>cmode==='tw'?'#e6261f':'#00a05a',DNC=()=>cmode==='tw'?'#00a05a':'#e6261f';
+const pal=()=>{const d=isDark();return{d,ink:d?'#e8ecf2':'#0e1116',mut:d?'#9aa4b2':'#5b6472',grid:d?'#1c222c':'#eef1f5',blue:d?'#5b95ff':'#0a5cff',amber:'#ffb400',up:UPC(),dn:DNC()}};
+const fx=()=>cur==='TWD'?D.fx.usdtwd:1,sy=()=>cur==='TWD'?'NT$':'$';
+const dg=a=>a>=1000?0:a>=1?2:a>=0.01?4:a>=0.0001?6:8;
+function fp(u,c){const v=u*(c==='USD'?1:c==='TWD'?D.fx.usdtwd:fx());const s=c==='USD'?'$':c==='TWD'?'NT$':sy();const a=Math.abs(v),g=dg(a);return s+v.toLocaleString('en-US',{minimumFractionDigits:Math.min(2,g),maximumFractionDigits:g})}
+function fb(u){const v=u*fx(),a=Math.abs(v),s=sy();if(a>=1e12)return s+(v/1e12).toFixed(2)+' 兆';if(a>=1e8)return s+(v/1e8).toFixed(a>=1e10?0:1)+' 億';if(a>=1e4)return s+(v/1e4).toFixed(a>=1e6?0:1)+' 萬';return s+v.toFixed(0)}
+const pc=(x,d=1)=>x==null||!isFinite(x)?'—':(x>0?'+':'')+x.toFixed(d)+'%';
+const cl=x=>x>0?'up':x<0?'dn':'';
+const pcs=(x,d)=>`<span class="${cl(x)}">${pc(x,d)}</span>`;
+function hexA(h,a){const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`}
+
+/* ---------- series helpers ---------- */
+function ser(s){const c=D.coins[s];if(!c._d){const t0=Date.parse(c.start+'T00:00:00Z');c._d=c.close.map((_,i)=>new Date(t0+i*864e5).toISOString().slice(0,10))}return c}
+const lastP=s=>{const c=D.coins[s].close;return c[c.length-1]};
+const ret=(s,k)=>{const c=D.coins[s].close;return c.length>k?(c[c.length-1]/c[c.length-1-k]-1)*100:null};
+function sma(a,k){const o=new Array(a.length).fill(null);let s=0;for(let i=0;i<a.length;i++){s+=a[i];if(i>=k)s-=a[i-k];if(i>=k-1)o[i]=s/k}return o}
+function ema(a,k){const o=[],m=2/(k+1);let e=a[0];a.forEach((v,i)=>{e=i?v*m+e*(1-m):v;o.push(e)});return o}
+function rsiA(a,k=14){const o=new Array(a.length).fill(null);let g=0,l=0;for(let i=1;i<a.length;i++){const x=a[i]-a[i-1],G=Math.max(x,0),L=Math.max(-x,0);if(i<=k){g+=G/k;l+=L/k}else{g=(g*(k-1)+G)/k;l=(l*(k-1)+L)/k}if(i>=k)o[i]=100-100/(1+g/(l||1e-12))}return o}
+function sd(a){const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)}
+function lr(a,n){const o=[];for(let i=Math.max(1,a.length-n);i<a.length;i++)o.push(Math.log(a[i]/a[i-1]));return o}
+function mdd(a){let pk=a[0],m=0;for(const p of a){if(p>pk)pk=p;m=Math.min(m,p/pk-1)}return m*100}
+function stats(s){
+ const c=ser(s),a=c.close,n=a.length,p=a[n-1];
+ let ath=0,ai=0;a.forEach((v,i)=>{if(v>ath){ath=v;ai=i}});
+ const y=a.slice(-365),yr=+c._d[n-1].slice(0,4);
+ const yb=c._d.indexOf((yr-1)+'-12-31');
+ const m50=sma(a,50),m200=sma(a,200),r=rsiA(a);
+ const e12=ema(a,12),e26=ema(a,26),mac=e12.map((v,i)=>v-e26[i]),sig=ema(mac,9);
+ const vol1=sd(lr(a,365))*Math.sqrt(365)*100,vol30=sd(lr(a,30))*Math.sqrt(365)*100;
+ const r1y=n>365?(p/a[n-366]-1)*100:null;
+ return{p,n,ath,athD:c._d[ai],dd:(p/ath-1)*100,hi:Math.max(...y),lo:Math.min(...y),
+  r1:ret(s,1),r7:ret(s,7),r30:ret(s,30),r90:ret(s,90),r1y,r3y:ret(s,1095),ytd:yb>=0?(p/a[yb]-1)*100:null,
+  ma50:m50[n-1],ma200:m200[n-1],m50p:m50[n-2],m200p:m200[n-2],rsi:r[n-1],macd:mac[n-1],sig:sig[n-1],macdP:mac[n-2],sigP:sig[n-2],
+  vol30,vol1,mdd1:mdd(y),sharpe:r1y==null?null:(Math.log(1+r1y/100)*100)/vol1,partial:n<1000}
+}
+const ST={};const S=s=>ST[s]||(ST[s]=stats(s));
+
+/* ---------- charts ---------- */
+const CH={};
+function killCharts(){for(const k in CH){try{CH[k].remove()}catch(e){}delete CH[k]}}
+function mk(id,opt){if(CH[id]){CH[id].remove();delete CH[id]}const el=document.getElementById(id);el.innerHTML='';const P=pal();
+ const ch=LightweightCharts.createChart(el,Object.assign({autoSize:true,layout:{background:{type:'solid',color:'rgba(0,0,0,0)'},textColor:P.mut,fontFamily:'Figtree, "Noto Sans TC", sans-serif'},grid:{vertLines:{color:P.grid},horzLines:{color:P.grid}},rightPriceScale:{borderVisible:false},timeScale:{borderVisible:false},localization:{locale:'zh-TW'}},opt||{}));
+ CH[id]=ch;return ch}
+const pf=v=>{const g=Math.min(8,dg(Math.abs(v)));return{type:'price',precision:g,minMove:+(10**-g).toFixed(g)}};
+function candle(ch,s,k){const P=pal(),f=fx(),o=D.coins[s].ohlc.slice(-k);
+ const cs=ch.addCandlestickSeries({upColor:P.up,downColor:P.dn,borderVisible:false,wickUpColor:P.up,wickDownColor:P.dn,priceFormat:pf(lastP(s)*f)});
+ cs.setData(o.map(r=>({time:r[0],open:r[1]*f,high:r[2]*f,low:r[3]*f,close:r[4]*f})));return{cs,o}}
+function line(ch,times,vals,color,w=2,extra){const sr=ch.addLineSeries(Object.assign({color,lineWidth:w,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false},extra||{}));
+ const d=[];times.forEach((t,i)=>{if(vals[i]!=null&&isFinite(vals[i]))d.push({time:t,value:vals[i]})});sr.setData(d);return sr}
+
+/* ---------- overview ---------- */
+function fngLabel(v){return v<25?'極度恐懼':v<45?'恐懼':v<=55?'中性':v<=75?'貪婪':'極度貪婪'}
+function gauge(v){const segs=[[0,25,'#e6261f'],[25,45,'#ff7a1a'],[45,55,'#ffb400'],[55,75,'#7cc243'],[75,100,'#00a05a']];
+ const R=90,cx=110,cy=105,pt=(t,r)=>{const a=Math.PI*(1-t/100);return[cx+r*Math.cos(a),cy-r*Math.sin(a)]};
+ const arcs=segs.map(([a,b,c])=>{const[x1,y1]=pt(a,R),[x2,y2]=pt(b,R);return`<path d="M${x1} ${y1}A${R} ${R} 0 0 1 ${x2} ${y2}" stroke="${c}" stroke-width="18" fill="none"/>`}).join('');
+ const[nx,ny]=pt(v,R-24);
+ return`<svg class="gauge" viewBox="0 0 220 130" width="100%" style="max-width:320px;display:block;margin:auto" role="img" aria-label="恐懼貪婪指數 ${v}">${arcs}<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="6" fill="currentColor"/><text x="${cx}" y="${cy-26}" text-anchor="middle" font-size="30" font-weight="800">${v}</text><text x="${cx}" y="${cy+22}" text-anchor="middle" font-size="14">${fngLabel(v)}</text></svg>`}
+function vOverview(){
+ const b=S('BTC'),g=D.global,F=D.fng;
+ $('#ovTitle').textContent=`極度恐懼中的反彈：比特幣 ${fp(b.p)}，距高點仍低 ${Math.abs(b.dd).toFixed(0)}%`;
+ $('#ovSub').textContent=`比特幣 7 天 ${pc(b.r7)}、30 天 ${pc(b.r30)}；資料截至 ${D.histT}`;
+ $('#ovKpi').innerHTML=[['總市值',fb(g.mcap),g.src+' · '+g.t],['24 小時成交量',fb(g.vol),g.src],['比特幣主導率',g.btcDom+'%','以太幣 '+g.ethDom+'%'],['恐懼貪婪指數',F.now+' '+fngLabel(F.now),'上月 '+F.month],['美元兌新台幣',D.fx.usdtwd.toFixed(2),D.fx.t]].map(([a,v,s])=>`<div class="kpi"><span>${a}</span><b>${esc(v)}</b><span class="mut">${esc(s)}</span></div>`).join('');
+ const ch=mk('ovChart'),{o}=candle(ch,'BTC',365),c=ser('BTC'),n=c.close.length,f=fx();
+ const t=c._d.slice(-365),m50=sma(c.close,50).slice(-365).map(v=>v&&v*f),m200=sma(c.close,200).slice(-365).map(v=>v&&v*f),P=pal();
+ line(ch,t,m50,P.blue);line(ch,t,m200,P.amber);ch.timeScale().fitContent();
+ $('#gauge').innerHTML=gauge(F.now);
+ $('#fngHist').innerHTML=`<div class="stat">${[['今日',F.now],['昨日',F.yday],['上週',F.week],['上月',F.month]].map(([a,v])=>`<div><span>${a}</span><b>${v}</b><span>${fngLabel(v)}</span></div>`).join('')}</div><p class="sm mut" style="margin-top:8px">${esc(F.src)}，${esc(F.t)}。0 為極度恐懼、100 為極度貪婪。</p>`;
+ perfRender();sigRender();
+ $('#ovDer').innerHTML=derKpis().map(([a,v,s])=>`<div><span>${esc(a)}</span><b>${esc(v)}</b><span>${esc(s)}</span></div>`).join('');
+ $('#ovNews').innerHTML=`<div class="news">${D.news.items.slice(0,4).map(i=>nItem(i,true)).join('')}</div>`}
+function perfRender(){const K={'7D':7,'30D':30,'90D':90,'1Y':365};
+ $('#perfTabs').innerHTML=Object.keys(K).map(k=>`<button class="chip ${k===perfK?'on':''}" data-k="${k}">${k.replace('D',' 天').replace('1Y','1 年')}</button>`).join('');
+ const rows=ORDER.map(s=>[s,ret(s,K[perfK])]).sort((a,b)=>(b[1]??-1e9)-(a[1]??-1e9)),mx=Math.max(...rows.map(r=>Math.abs(r[1]||0)),1);
+ $('#perfBars').innerHTML=rows.map(([s,v])=>{const w=Math.abs(v||0)/mx*100;return`<div class="bar"><span>${s}</span><span class="neg">${v<0?`<i style="width:${w}%;background:var(--dn)"></i>`:''}</span><span>${v>0?`<i style="width:${w}%;background:var(--up)"></i>`:''}</span><span class="${cl(v)}" style="text-align:right">${pc(v)}</span></div>`}).join('')}
+function sigRender(){
+ const rows=ORDER.map(s=>{const x=S(s);const z=x.rsi<30?'超賣':x.rsi>70?'超買':'中性';
+  return`<tr><td class="l"><a href="#coin-${s.toLowerCase()}">${s}</a></td><td>${fp(x.p)}</td><td>${pcs((x.p/x.ma50-1)*100)}</td><td>${pcs((x.p/x.ma200-1)*100)}</td><td class="${x.ma50>x.ma200?'up':'dn'}">${x.ma50>x.ma200?'黃金交叉':'死亡交叉'}</td><td>${x.rsi.toFixed(0)} ${z}</td><td>${pcs(x.dd,0)}</td></tr>`}).join('');
+ $('#sigTable').innerHTML=`<thead><tr><th class="l">幣種</th><th>價格</th><th>距 50 日均線</th><th>距 200 日均線</th><th>均線排列</th><th>RSI</th><th>距歷史高點</th></tr></thead><tbody>${rows}</tbody>`}
+
+/* ---------- market ---------- */
+function spark(s){if(!D.coins[s])return'<span class="mut">—</span>';const a=D.coins[s].close.slice(-8),mn=Math.min(...a),mx=Math.max(...a),r=mx-mn||1;
+ const pts=a.map((v,i)=>`${(i/(a.length-1)*80).toFixed(1)},${(26-(v-mn)/r*24).toFixed(1)}`).join(' ');const c=a[a.length-1]>=a[0]?UPC():DNC();
+ return`<svg width="80" height="28" viewBox="0 0 80 28" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2"/></svg>`}
+const STABLE=new Set(['穩定幣','RWA']);
+function vMarket(){
+ $('#mkMeta').textContent=`來源：CoinGecko 首頁擷取，${D.global.t}；價格為擷取當下。總市值 ${fb(D.global.mcap)}。`;
+ const cats=['全部',...Object.keys(CAT)];
+ $('#mkCats').innerHTML=cats.map(c=>`<button class="chip ${c===mkCat?'on':''}" data-c="${c}">${c}</button>`).join('');
+ mkRender()}
+function mkRender(){
+ const q=$('#mkQ').value.trim().toLowerCase(),show=$('#mkShow').value;
+ let r=D.market.filter(x=>(mkCat==='全部'||x.cat===mkCat)&&(!q||x.n.toLowerCase().includes(q)||x.s.toLowerCase().includes(q))&&(show!=='nostable'||!STABLE.has(x.cat))&&(show!=='watch'||watch.has(x.s)));
+ r.forEach(x=>{x.r7=D.coins[x.s]?ret(x.s,7):null;x.to=x.m?x.v/x.m*100:0});
+ const{k,d}=mkSort;r.sort((a,b)=>{const A=a[k],B=b[k];if(typeof A==='string')return A.localeCompare(B)*d;return((A??-1e18)-(B??-1e18))*d});
+ const H=[['','',''],['r','#','l'],['n','名稱','l'],['p','價格'],['m','市值'],['v','24h 成交量'],['to','周轉率'],['sup','流通量（推算）'],['cat','類別','l'],['r7','7 天'],['','7 天走勢']];
+ $('#mkTable').innerHTML=`<thead><tr>${H.map(([key,t,a])=>`<th class="${a||''}" ${key?`data-k="${key}"`:''}>${t}${key&&key===k?(d>0?' ↑':' ↓'):''}</th>`).join('')}</tr></thead><tbody>${r.map(x=>{const tr=!!D.coins[x.s];
+  return`<tr><td><button class="star ${watch.has(x.s)?'on':''}" data-w="${esc(x.s)}" aria-label="自選 ${esc(x.s)}">${watch.has(x.s)?'★':'☆'}</button></td><td class="l">${x.r}</td><td class="l"><span class="name"><span class="dot" style="background:${CAT[x.cat]||'#999'}"></span>${tr?`<a href="#coin-${x.s.toLowerCase()}">${esc(x.n)}</a>`:esc(x.n)} <small>${esc(x.s)}</small></span></td><td>${fp(x.p)}</td><td>${fb(x.m)}</td><td>${fb(x.v)}</td><td>${x.to.toFixed(1)}%</td><td>${x.sup?(x.sup>=1e8?(x.sup/1e8).toFixed(2)+' 億':(x.sup/1e4).toFixed(1)+' 萬'):'—'}</td><td class="l"><span class="tag">${esc(x.cat)}</span></td><td>${tr?pcs(x.r7):'<span class="mut">—</span>'}</td><td>${spark(x.s)}</td></tr>`}).join('')}</tbody>`;
+ if(!r.length)$('#mkTable tbody').innerHTML='<tr><td colspan="11" class="l mut">沒有符合的幣種</td></tr>'}
+
+/* ---------- coin ---------- */
+const RANGES={'1M':30,'3M':90,'6M':180,'1Y':365,'3Y':1095,'5Y':1825,'全部':1e9};
+const OPTS={MA:'均線 20/50/200',BB:'布林通道',VOL:'成交量',LOG:'對數座標'};
+function vCoin(){
+ if(!D.coins[curCoin])curCoin='BTC';LS.set('coin',curCoin);
+ $('#coinPick').innerHTML=ORDER.map(s=>`<button class="chip ${s===curCoin?'on':''}" data-s="${s}">${s}</button>`).join('');
+ $('#cRange').innerHTML=Object.keys(RANGES).map(k=>`<button class="chip ${k===cRange?'on':''}" data-r="${k}">${k}</button>`).join('');
+ $('#cOpt').innerHTML=Object.entries(OPTS).map(([k,t])=>`<button class="chip ${cOpts.has(k)?'on':''}" data-o="${k}" aria-pressed="${cOpts.has(k)}">${t}</button>`).join('');
+ const x=S(curCoin),c=ser(curCoin);
+ $('#cName').textContent=`${c.name}（${curCoin}）`;
+ $('#cPrice').innerHTML=`${fp(x.p)} <span style="font-size:.5em" class="${cl(x.r1)}">${pc(x.r1,2)}</span>`;
+ $('#cSub').textContent=`${cur==='USD'?'約 '+fp(x.p,'TWD'):'約 '+fp(x.p,'USD')} · 日線資料 ${c.start} 起 · 最新 ${c._d[c._d.length-1]}（UTC 當日進行中）`;
+ const st=$('#cStar');st.textContent=watch.has(curCoin)?'★':'☆';st.classList.toggle('on',watch.has(curCoin));
+ coinChart();coinStats(x,c);coinHeat(c)}
+function coinChart(){
+ const s=curCoin,c=ser(s),a=c.close,n=a.length,k=Math.min(RANGES[cRange],n),f=fx(),P=pal(),t=c._d.slice(-k);
+ const ch=mk('cChart',{rightPriceScale:{borderVisible:false,mode:cOpts.has('LOG')?1:0}});
+ if(k<=D.coins[s].ohlc.length){const{o}=candle(ch,s,k);
+  if(cOpts.has('VOL')){const h=ch.addHistogramSeries({priceScaleId:'',priceFormat:{type:'volume'},lastValueVisible:false,priceLineVisible:false});h.priceScale().applyOptions({scaleMargins:{top:.82,bottom:0}});h.setData(o.map(r=>({time:r[0],value:r[5],color:hexA(r[4]>=r[1]?P.up:P.dn,.35)})))}}
+ else line(ch,t,a.slice(-k).map(v=>v*f),P.blue,2,{lastValueVisible:true,priceFormat:pf(a[n-1]*f)});
+ if(cOpts.has('MA'))[[20,'#8b5cf6'],[50,P.blue],[200,P.amber]].forEach(([p,col])=>line(ch,t,sma(a,p).slice(-k).map(v=>v&&v*f),col,p===200?2:1));
+ if(cOpts.has('BB')){const m=sma(a,20),u=[],l=[];for(let i=0;i<n;i++){if(i<19){u.push(null);l.push(null);continue}const w=a.slice(i-19,i+1),d=sd(w);u.push((m[i]+2*d)*f);l.push((m[i]-2*d)*f)}
+  line(ch,t,u.slice(-k),P.mut,1,{lineStyle:2});line(ch,t,l.slice(-k),P.mut,1,{lineStyle:2})}
+ ch.timeScale().fitContent();
+ const rc=mk('cRsi'),rv=rsiA(a).slice(-k),rs=line(rc,t,rv,'#8b5cf6',2,{lastValueVisible:true});
+ rs.createPriceLine({price:70,color:P.up,lineStyle:2,lineWidth:1,axisLabelVisible:true});rs.createPriceLine({price:30,color:P.dn,lineStyle:2,lineWidth:1,axisLabelVisible:true});rc.timeScale().fitContent();
+ const mc=mk('cMacd'),e12=ema(a,12),e26=ema(a,26),m=e12.map((v,i)=>(v-e26[i])*f),sg=ema(m,9),hi=m.map((v,i)=>v-sg[i]);
+ const hs=mc.addHistogramSeries({priceLineVisible:false,lastValueVisible:false,priceFormat:pf(Math.abs(m[n-1])||1)});hs.setData(t.map((tt,i)=>{const v=hi[n-k+i];return{time:tt,value:v,color:hexA(v>=0?P.up:P.dn,.6)}}));
+ line(mc,t,m.slice(-k),P.blue,2);line(mc,t,sg.slice(-k),P.amber,2);mc.timeScale().fitContent();
+ const sync=[ch,rc,mc];sync.forEach(A=>A.timeScale().subscribeVisibleLogicalRangeChange(r=>{if(!r)return;sync.forEach(B=>{if(B!==A)B.timeScale().setVisibleLogicalRange(r)})}))}
+function coinStats(x,c){
+ const items=[['24 小時',pcs(x.r1,2)],['7 天',pcs(x.r7)],['30 天',pcs(x.r30)],['90 天',pcs(x.r90)],['今年以來',pcs(x.ytd)],['1 年',pcs(x.r1y)],['3 年',pcs(x.r3y)],
+  [x.partial?'資料期間高點':'歷史高點',fp(x.ath),x.athD],['距高點',pcs(x.dd)],['52 週高點',fp(x.hi)],['52 週低點',fp(x.lo)],['50 日均線',fp(x.ma50)],['200 日均線',fp(x.ma200)],
+  ['30 天年化波動',x.vol30.toFixed(0)+'%'],['1 年年化波動',x.vol1.toFixed(0)+'%'],['1 年最大回撤',pcs(x.mdd1,0)],['1 年夏普比率',x.sharpe==null?'—':x.sharpe.toFixed(2)]];
+ $('#cStats').innerHTML=items.map(([a,v,s])=>`<div><span>${a}</span><b>${v}</b>${s?`<span>${s}</span>`:''}</div>`).join('');
+ const L=[];const tr=x.p>x.ma200?'up':'dn';
+ L.push(`<li class="${x.p>x.ma200?'up':'dn'}"><b>長期趨勢：</b>價格在 200 日均線${x.p>x.ma200?'上方':'下方'} ${Math.abs((x.p/x.ma200-1)*100).toFixed(0)}%，${x.p>x.ma200?'偏多':'偏空'}。</li>`);
+ const cross=(x.m50p<=x.m200p&&x.ma50>x.ma200)?'剛出現黃金交叉':(x.m50p>=x.m200p&&x.ma50<x.ma200)?'剛出現死亡交叉':x.ma50>x.ma200?'維持黃金交叉排列':'維持死亡交叉排列';
+ L.push(`<li><b>均線排列：</b>50 日均線${x.ma50>x.ma200?'高於':'低於'} 200 日均線，${cross}。</li>`);
+ L.push(`<li><b>動能：</b>RSI ${x.rsi.toFixed(0)}，${x.rsi<30?'進入超賣區，短線反彈機率提高但趨勢未必反轉':x.rsi>70?'進入超買區，留意追高風險':x.rsi<45?'偏弱':x.rsi>55?'偏強':'中性'}。</li>`);
+ const mx=(x.macdP<=x.sigP&&x.macd>x.sig)?'MACD 剛向上穿越訊號線':(x.macdP>=x.sigP&&x.macd<x.sig)?'MACD 剛向下穿越訊號線':x.macd>x.sig?'MACD 在訊號線上方，短線動能轉強':'MACD 在訊號線下方，短線動能偏弱';
+ L.push(`<li><b>MACD：</b>${mx}。</li>`);
+ L.push(`<li><b>位置：</b>距 52 週低點 ${pc((x.p/x.lo-1)*100)}、距 52 週高點 ${pc((x.p/x.hi-1)*100)}。</li>`);
+ L.push(`<li><b>波動：</b>30 天年化波動 ${x.vol30.toFixed(0)}%，${x.vol30>x.vol1?'高於':'低於'}一年平均 ${x.vol1.toFixed(0)}%。</li>`);
+ $('#cSig').innerHTML=L.join('')}
+function coinHeat(c){
+ const me={};c._d.forEach((d,i)=>{me[d.slice(0,7)]=c.close[i]});const keys=Object.keys(me).sort();const rows={};
+ keys.forEach((k,i)=>{if(!i)return;const y=k.slice(0,4),m=+k.slice(5);(rows[y]=rows[y]||{})[m]=(me[k]/me[keys[i-1]]-1)*100});
+ const ys=Object.keys(rows).sort().reverse();
+ const cell=v=>v==null?'<td></td>':`<td style="background:${hexA(v>=0?UPC():DNC(),Math.min(Math.abs(v)/40,1)*.75)}">${v>0?'+':''}${v.toFixed(0)}%</td>`;
+ $('#cHeat').innerHTML=`<thead><tr><th>年</th>${[...Array(12)].map((_,i)=>`<th>${i+1} 月</th>`).join('')}<th>全年</th></tr></thead><tbody>${ys.map(y=>{const ye=me[y+'-12']??me[keys[keys.length-1]],pb=me[(y-1)+'-12'];return`<tr><th>${y}</th>${[...Array(12)].map((_,i)=>cell(rows[y][i+1])).join('')}${cell(pb?(ye/pb-1)*100:null)}</tr>`}).join('')}</tbody>`}
+
+/* ---------- compare ---------- */
+function vCompare(){
+ $('#cmpPick').innerHTML=ORDER.map(s=>`<button class="chip ${cmpSel.has(s)?'on':''}" data-s="${s}" aria-pressed="${cmpSel.has(s)}">${s}</button>`).join('');
+ $('#cmpRange').innerHTML=['1M','3M','6M','1Y','3Y','5Y'].map(k=>`<button class="chip ${k===cmpR?'on':''}" data-r="${k}">${k}</button>`).join('');
+ const ch=mk('cmpChart',{rightPriceScale:{borderVisible:false}});
+ [...cmpSel].forEach(s=>{const c=ser(s),n=c.close.length,k=Math.min(RANGES[cmpR],n),b=c.close[n-k];
+  line(ch,c._d.slice(-k),c.close.slice(-k).map(v=>(v/b-1)*100),CC[s]==='#23292f'&&isDark()?'#cfd6df':CC[s],2,{title:s,lastValueVisible:true,priceFormat:{type:'custom',formatter:v=>v.toFixed(0)+'%'}})});
+ ch.timeScale().fitContent();
+ const R={};ORDER.forEach(s=>R[s]=lr(D.coins[s].close,90));
+ const cor=(a,b)=>{const ma=a.reduce((x,y)=>x+y)/a.length,mb=b.reduce((x,y)=>x+y)/b.length;let n=0,da=0,db=0;a.forEach((v,i)=>{n+=(v-ma)*(b[i]-mb);da+=(v-ma)**2;db+=(b[i]-mb)**2});return n/Math.sqrt(da*db)};
+ $('#corr').innerHTML=`<thead><tr><th></th>${ORDER.map(s=>`<th>${s}</th>`).join('')}</tr></thead><tbody>${ORDER.map(a=>`<tr><th>${a}</th>${ORDER.map(b=>{const v=cor(R[a],R[b]);return`<td style="background:${hexA('#0a5cff',Math.max(0,v)*.7)}">${v.toFixed(2)}</td>`}).join('')}</tr>`).join('')}</tbody>`;
+ const rows=ORDER.map(s=>[s,S(s)]).sort((a,b)=>(b[1].sharpe??-9)-(a[1].sharpe??-9));
+ $('#rr').innerHTML=`<thead><tr><th class="l">幣種</th><th>1 年報酬</th><th>年化波動</th><th>最大回撤</th><th>夏普比率</th></tr></thead><tbody>${rows.map(([s,x])=>`<tr><td class="l">${s}</td><td>${pcs(x.r1y)}</td><td>${x.vol1.toFixed(0)}%</td><td>${pcs(x.mdd1,0)}</td><td>${x.sharpe==null?'—':x.sharpe.toFixed(2)}</td></tr>`).join('')}</tbody>`}
+
+/* ---------- cycle ---------- */
+const HALV=[['2012-11-28','第 1 次'],['2016-07-09','第 2 次'],['2020-05-11','第 3 次'],['2024-04-20','第 4 次']];
+const NEXT='2028-04-17';
+function vCycle(){
+ const c=ser('BTC'),a=c.close,d=c._d,n=a.length,P=pal(),f=fx(),today=d[n-1];
+ const dayDiff=(x,y)=>Math.round((Date.parse(y)-Date.parse(x))/864e5);
+ const lastH=HALV[3][0],hi=d.indexOf(lastH);
+ const m200=sma(a,200),wma=sma(a,1400),m111=sma(a,111),m350=sma(a,350);
+ const mayer=a[n-1]/m200[n-1];
+ /* rainbow fit */
+ const G=Date.parse('2009-01-03'),X=[],Y=[];const i0=d.indexOf('2011-01-01');
+ for(let i=i0;i<n;i++){X.push(Math.log10((Date.parse(d[i])-G)/864e5));Y.push(Math.log10(a[i]))}
+ const mx=X.reduce((p,q)=>p+q)/X.length,my=Y.reduce((p,q)=>p+q)/Y.length;let sxy=0,sxx=0;X.forEach((x,i)=>{sxy+=(x-mx)*(Y[i]-my);sxx+=(x-mx)**2});
+ const B=sxy/sxx,A=my-B*mx,res=Y.map((y,i)=>y-(A+B*X[i])),rmin=Math.min(...res),rmax=Math.max(...res);
+ const curRes=res[res.length-1],zi=Math.min(7,Math.max(0,Math.floor((curRes-rmin)/(rmax-rmin)*8)));
+ const ZN=['極度低估','低估','便宜','偏低','合理','偏高','過熱','泡沫'],ZC=['#3b4cc0','#2f7fd6','#25a7c9','#3fb87a','#9ccc3c','#ffcc33','#ff8a26','#e6261f'];
+ $('#cyKpi').innerHTML=[['距上次減半',dayDiff(lastH,today)+' 天',lastH],['下次減半（估）','約 '+dayDiff(today,NEXT)+' 天','約 2028 年 4 月，以每塊 10 分鐘估算'],['減半以來漲跌',pcs((a[n-1]/a[hi]-1)*100,0),'減半日 '+fp(a[hi])],['梅耶倍數',mayer.toFixed(2),mayer<0.8?'低於 0.8':mayer>2.4?'高於 2.4':'介於 0.8 到 2.4'],['200 週均線',fp(wma[n-1]),'價格 '+(a[n-1]>wma[n-1]?'在上方 ':'在下方 ')+pc((a[n-1]/wma[n-1]-1)*100,0)],['彩虹帶位置',ZN[zi],'8 段中的第 '+(zi+1)+' 段']].map(([x,v,s])=>`<div><span>${x}</span><b>${v}</b><span>${s}</span></div>`).join('');
+ /* halving overlay */
+ const HC=['#7a8494','#00a05a','#ffb400','#e6261f'];
+ const ch=mk('cyChart',{rightPriceScale:{borderVisible:false,mode:1},localization:{locale:'zh-TW',timeFormatter:t=>'減半後第 '+Math.round(t/86400-1)+' 天'},timeScale:{borderVisible:false,tickMarkFormatter:t=>Math.round(t/86400-1)+' 天'}});
+ const tb=[];
+ HALV.forEach(([h,lab],j)=>{const s=d.indexOf(h),e=Math.min(n,s+1461),b=a[s];
+  const sr=ch.addLineSeries({color:HC[j],lineWidth:j===3?3:2,title:lab,priceLineVisible:false,lastValueVisible:false,priceFormat:{type:'custom',formatter:v=>v.toFixed(v<10?2:0)+'x'}});
+  const pts=[];for(let i=s;i<e;i++)pts.push({time:(i-s+1)*86400,value:a[i]/b});sr.setData(pts);
+  let pk=0,pi=s,lo=Infinity,li=s;for(let i=s;i<Math.min(e,s+1000);i++){if(a[i]>pk){pk=a[i];pi=i}}for(let i=pi;i<e;i++){if(a[i]<lo){lo=a[i];li=i}}
+  tb.push(`<tr><td class="l">${lab}</td><td>${h}</td><td>${fp(b)}</td><td>${fp(pk)}</td><td>${(pk/b).toFixed(1)} 倍</td><td>${pi-s} 天</td><td>${j<3||e-pi>30?pcs((lo/pk-1)*100,0):'—'}</td></tr>`)});
+ ch.timeScale().fitContent();
+ $('#cyLeg').innerHTML=HALV.map(([h,l],j)=>`<span><i class="dot" style="background:${HC[j]}"></i>${l}（${h}）</span>`).join('');
+ $('#cyTable').innerHTML=`<thead><tr><th class="l">減半</th><th>日期</th><th>當日價格</th><th>減半後 1000 天內高點</th><th>高點倍數</th><th>到高點天數</th><th>高點後到下次減半前最大跌幅</th></tr></thead><tbody>${tb.join('')}</tbody>`;
+ /* rainbow chart */
+ const rc=mk('rbChart',{rightPriceScale:{borderVisible:false,mode:1}}),dd=d.slice(i0),step=(rmax-rmin)/8;
+ for(let z=8;z>=1;z--){const off=rmin+z*step;line(rc,dd,X.map(x=>10**(A+B*x+off)*f),ZC[z-1],1)}
+ line(rc,dd,a.slice(i0).map(v=>v*f),P.ink,2,{lastValueVisible:true,priceFormat:pf(a[n-1]*f)});rc.timeScale().fitContent();
+ $('#rbZone').textContent=ZN[zi];
+ $('#rbLeg').innerHTML=ZN.map((z,i)=>`<span><i class="dot" style="background:${ZC[i]}"></i>${z}</span>`).join('');
+ /* mayer */
+ const s2=d.indexOf('2012-01-01'),mc=mk('myChart'),mv=a.map((v,i)=>m200[i]?v/m200[i]:null).slice(s2);
+ const ms=line(mc,d.slice(s2),mv,P.blue,1,{lastValueVisible:true,priceFormat:{type:'price',precision:2,minMove:.01}});
+ ms.createPriceLine({price:.8,color:P.dn,lineStyle:2,lineWidth:1,axisLabelVisible:true,title:'0.8'});ms.createPriceLine({price:2.4,color:P.up,lineStyle:2,lineWidth:1,axisLabelVisible:true,title:'2.4'});mc.timeScale().fitContent();
+ /* pi cycle */
+ const s3=d.indexOf('2013-01-01'),pc2=mk('piChart',{rightPriceScale:{borderVisible:false,mode:1}}),t3=d.slice(s3);
+ line(pc2,t3,a.slice(s3).map(v=>v*f),P.ink,1,{priceFormat:pf(a[n-1]*f)});line(pc2,t3,m111.slice(s3).map(v=>v&&v*f),P.amber,2);line(pc2,t3,m350.slice(s3).map(v=>v&&v*2*f),P.up,2);line(pc2,t3,wma.slice(s3).map(v=>v&&v*f),P.blue,2);pc2.timeScale().fitContent();
+ $('#piLeg').innerHTML=(`<div class="legend"><span><i class="dot" style="background:${P.ink}"></i>價格</span><span><i class="dot" style="background:${P.amber}"></i>111 日均線</span><span><i class="dot" style="background:${P.up}"></i>350 日均線 × 2</span><span><i class="dot" style="background:${P.blue}"></i>200 週均線</span></div>`)}
+
+/* ---------- heatmap ---------- */
+function squarify(items,x,y,w,h){const out=[];let rest=items.slice();
+ while(rest.length){const sh=Math.min(w,h);let row=[],best=Infinity;
+  for(const it of rest){const r=[...row,it],s=r.reduce((p,q)=>p+q.a,0),M=Math.max(...r.map(z=>z.a)),m=Math.min(...r.map(z=>z.a)),worst=Math.max(sh*sh*M/(s*s),s*s/(sh*sh*m));if(worst>best)break;best=worst;row=r}
+  const s=row.reduce((p,q)=>p+q.a,0);
+  if(w>=h){const rw=s/h;let yy=y;row.forEach(it=>{const hh=it.a/rw;out.push({...it,x,y:yy,w:rw,h:hh});yy+=hh});x+=rw;w-=rw}
+  else{const rh=s/w;let xx=x;row.forEach(it=>{const ww=it.a/rh;out.push({...it,x:xx,y,w:ww,h:rh});xx+=ww});y+=rh;h-=rh}
+  rest=rest.slice(row.length)}return out}
+function vHeat(){
+ $('#trOpt').innerHTML=[[true,'不含穩定幣與代幣化資產'],[false,'全部 50 個']].map(([v,t])=>`<button class="chip ${v===trNoStable?'on':''}" data-t="${v}">${t}</button>`).join('');
+ $('#trLeg').innerHTML=Object.entries(CAT).map(([k,c])=>`<span><i class="dot" style="background:${c}"></i>${k}</span>`).join('');
+ treeDraw();
+ const tot={},all=D.market.reduce((p,q)=>p+q.m,0);D.market.forEach(x=>tot[x.cat]=(tot[x.cat]||0)+x.m);
+ const rows=Object.entries(tot).sort((a,b)=>b[1]-a[1]),mx=rows[0][1];
+ $('#catBars').innerHTML=rows.map(([k,v])=>`<div class="bar" style="grid-template-columns:5.5em minmax(0,1fr) 9em"><span>${k}</span><span><i style="width:${v/mx*100}%;background:${CAT[k]}"></i></span><span style="text-align:right">${(v/all*100).toFixed(1)}% · ${fb(v)}</span></div>`).join('');
+ $('#catBars').insertAdjacentHTML('beforeend','<p class="sm mut">占比以前 50 大合計為分母。</p>')}
+function treeDraw(){const el=$('#tree');if(!el||$('#v-heatmap').hidden)return;const W=el.clientWidth,H=el.clientHeight;if(!W)return;
+ const L=D.market.filter(x=>!trNoStable||!STABLE.has(x.cat)),tot=L.reduce((p,q)=>p+q.m,0);
+ const out=squarify(L.map(x=>({...x,a:x.m/tot*W*H})),0,0,W,H);
+ el.innerHTML=out.map(o=>{const big=o.w>70&&o.h>40,r7=D.coins[o.s]?ret(o.s,7):null;return`<div style="left:${o.x/W*100}%;top:${o.y/H*100}%;width:${o.w/W*100}%;height:${o.h/H*100}%;background:${CAT[o.cat]||'#999'}" title="${esc(o.n)} ${(o.m/tot*100).toFixed(1)}%">${big?`<b>${esc(o.s)}</b>${(o.m/tot*100).toFixed(1)}%<br>${fp(o.p)}${r7!=null?'<br>7 天 '+pc(r7):''}`:o.w>34&&o.h>18?esc(o.s):''}</div>`}).join('')}
+const tro=new ResizeObserver(()=>treeDraw());
+
+/* ---------- portfolio ---------- */
+const priceOf=s=>D.coins[s]?lastP(s):(D.market.find(x=>x.s===s)||{}).p||0;
+function vPort(){
+ const opts=[...ORDER,...D.market.filter(x=>!ORDER.includes(x.s)&&!STABLE.has(x.cat)).map(x=>x.s)];
+ const sel=$('#pfCoin');if(!sel.options.length)sel.innerHTML=opts.map(s=>`<option>${esc(s)}</option>`).join('');
+ $('#pfCostL').textContent=`平均成本（每單位，${cur==='TWD'?'新台幣':'美元'}）`;
+ let tv=0,tc=0;const rows=port.map((p,i)=>{const v=p.q*priceOf(p.s),cost=p.q*p.c;tv+=v;tc+=cost;return{...p,i,v,cost}});
+ $('#pfSum').innerHTML=[['目前市值',fb(tv)],['投入成本',fb(tc)],['未實現損益',`<span class="${cl(tv-tc)}">${tv-tc>=0?'+':''}${fb(tv-tc)}</span>`],['報酬率',tc?pcs((tv/tc-1)*100,2):'—']].map(([a,v])=>`<div><span>${a}</span><b>${v}</b></div>`).join('');
+ $('#pfTable').innerHTML=rows.length?`<thead><tr><th class="l">幣種</th><th>數量</th><th>平均成本</th><th>現價</th><th>市值</th><th>損益</th><th>報酬率</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td class="l">${esc(r.s)}</td><td>${r.q}</td><td>${fp(r.c)}</td><td>${fp(priceOf(r.s))}</td><td>${fb(r.v)}</td><td class="${cl(r.v-r.cost)}">${r.v-r.cost>=0?'+':''}${fb(r.v-r.cost)}</td><td>${r.cost?pcs((r.v/r.cost-1)*100,2):'—'}</td><td><button class="btn" data-del="${r.i}">刪除</button></td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="l mut">還沒有持倉。上方輸入幣種、數量和成本就能開始試算。</td></tr></tbody>';
+ $('#pfUndo').innerHTML=lastDel?`<button class="btn" id="undo">復原剛刪除的 ${esc(lastDel.p.s)}</button>`:'';
+ $('#pfAlloc').innerHTML=tv?rows.sort((a,b)=>b.v-a.v).map(r=>`<div class="bar" style="grid-template-columns:5em minmax(0,1fr) 4em"><span>${esc(r.s)}</span><span><i style="width:${r.v/tv*100}%;background:${CC[r.s]||'#0a5cff'}"></i></span><span style="text-align:right">${(r.v/tv*100).toFixed(1)}%</span></div>`).join(''):'<p class="mut">加入持倉後顯示。</p>';
+ const wl=[...watch];$('#wlList').innerHTML=wl.length?`<table><tbody>${wl.map(s=>{const m=D.market.find(x=>x.s===s);return`<tr><td class="l">${D.coins[s]?`<a href="#coin-${s.toLowerCase()}">${esc(s)}</a>`:esc(s)}</td><td>${fp(priceOf(s))}</td><td>${D.coins[s]?pcs(ret(s,7)):'<span class="mut">—</span>'}</td><td><button class="star on" data-w="${esc(s)}" aria-label="移除自選 ${esc(s)}">★</button></td></tr>`}).join('')}</tbody></table>`:'<p class="mut">在行情表點星號加入自選。</p>'}
+
+/* ---------- tools ---------- */
+function vTools(){
+ const all=[...ORDER,...D.market.filter(x=>!ORDER.includes(x.s)).map(x=>x.s)];
+ if(!$('#cvCoin').options.length){$('#cvCoin').innerHTML=all.map(s=>`<option>${esc(s)}</option>`).join('');$('#dcCoin').innerHTML=ORDER.map(s=>`<option>${s}</option>`).join('')}
+ conv();dca()}
+function conv(){const q=+$('#cvAmt').value||0,s=$('#cvCoin').value,p=priceOf(s);
+ $('#cvOut').innerHTML=`<div><span>美元</span><b>${fp(q*p,'USD')}</b></div><div><span>新台幣</span><b>${fp(q*p,'TWD')}</b></div>`;
+ const t=+$('#cvTwd').value||0;$('#cvBack').innerHTML=`新台幣 ${t.toLocaleString()} 元約可換 <b>${p?(t/D.fx.usdtwd/p).toPrecision(6):'—'} ${esc(s)}</b>（未含手續費）`}
+function dca(){
+ const s=$('#dcCoin').value,amt=+$('#dcAmt').value||0,fq=$('#dcFreq').value,c=ser(s),a=c.close,d=c._d,n=a.length;
+ let st=$('#dcStart').value||c.start;if(st<c.start)st=c.start;if(st>d[n-1])st=d[n-31];const i0=d.indexOf(st)<0?0:d.indexOf(st);
+ const usd=amt/D.fx.usdtwd,d0=+d[i0].slice(8);let units=0,inv=0,buys=0;const tc=[],tv=[],tt=[];
+ for(let i=i0;i<n;i++){const dd=+d[i].slice(8),y=+d[i].slice(0,4),m=+d[i].slice(5,7),dim=new Date(Date.UTC(y,m,0)).getUTCDate();
+  if(fq==='w'?(i-i0)%7===0:dd===Math.min(d0,dim)){units+=usd/a[i];inv+=usd;buys++}
+  tt.push(d[i]);tc.push(inv*fx());tv.push(units*a[i]*fx())}
+ const val=units*a[n-1],lump=inv/a[i0]*a[n-1];
+ $('#dcOut').innerHTML=[['投入期數',buys+' 期'],['累積投入',fb(inv)],['目前市值',fb(val)],['報酬率',inv?pcs((val/inv-1)*100):'—'],['平均成本',units?fp(inv/units):'—'],['同金額單筆投入',fb(lump)+' ('+pc((lump/inv-1)*100,0)+')']].map(([x,v])=>`<div><span>${x}</span><b>${v}</b></div>`).join('');
+ const ch=mk('dcChart'),P=pal();line(ch,tt,tc,P.mut,2,{title:'投入'});line(ch,tt,tv,P.blue,2,{title:'市值',lastValueVisible:true});ch.timeScale().fitContent()}
+
+
+/* ---------- derivatives ---------- */
+let dvSortK='oi',dvLiqW=3;
+const fu=v=>{const a=Math.abs(v);return'$'+(a>=1e9?(v/1e9).toFixed(2)+'B':a>=1e6?(v/1e6).toFixed(2)+'M':a>=1e3?(v/1e3).toFixed(1)+'K':v.toFixed(0))};
+const frs=v=>`<span class="${v>0?'up':v<0?'dn':''}">${v>0?'+':''}${v.toFixed(4)}%</span>`;
+function etfSum(){return D.deriv.etf.rows.reduce((a,r)=>a+r[4],0)}
+function derKpis(){const d=D.deriv,b=d.perp.rows[0],e=d.perp.rows[1],o=d.oi.total,l=d.liq.rows[0][5],s=etfSum();
+ return[['比特幣未平倉量',fb(o[1]),'24 小時 '+pc(o[4],2)],['比特幣資金費率',(b[6]>0?'+':'')+b[6].toFixed(4)+'%','每 8 小時；以太幣 '+(e[6]>0?'+':'')+e[6].toFixed(4)+'%'],['比特幣 24 小時爆倉',fb(l[0]+l[1]),'空單占 '+(l[1]/(l[0]+l[1])*100).toFixed(0)+'%'],['ETF 近 10 日淨流',(s<0?'-':'+')+fb(Math.abs(s)*1e6),'最後一日 '+d.etf.rows[d.etf.rows.length-1][0]]]}
+function vDeriv(){const d=D.deriv;
+ $('#dvKpi').innerHTML=derKpis().map(([a,v,s])=>`<div><span>${esc(a)}</span><b>${esc(v)}</b><span>${esc(s)}</span></div>`).join('');
+ $('#dvSort').innerHTML=[['oi','依未平倉'],['fr','依資金費率'],['ch','依未平倉變化']].map(([k,t])=>`<button class="chip ${k===dvSortK?'on':''}" data-k="${k}">${t}</button>`).join('');
+ perpRender();
+ const ex=d.oi.ex,mx=Math.max(...ex.map(r=>r[2]));
+ $('#dvOi').innerHTML=`<div class="bar" style="grid-template-columns:6.5em minmax(0,1fr) 5em 4.6em"><span class="sm mut">交易所</span><span class="sm mut">未平倉（美元）</span><span class="sm mut" style="text-align:right">金額</span><span class="sm mut" style="text-align:right">24 小時</span></div>`+ex.map(r=>`<div class="bar" style="grid-template-columns:6.5em minmax(0,1fr) 5em 4.6em"><span>${esc(r[0])}</span><span><i style="width:${r[2]/mx*100}%;background:var(--blue)"></i></span><span style="text-align:right">${fb(r[2])}</span><span class="${cl(r[5])}" style="text-align:right">${pc(r[5],1)}</span></div>`).join('');
+ $('#dvOiNote').innerHTML=`全市場合計 ${fb(d.oi.total[1])}（${(d.oi.total[0]/1e3).toFixed(1)} 千枚 BTC），1 小時 ${pc(d.oi.total[2],2)}、4 小時 ${pc(d.oi.total[3],2)}、24 小時 ${pc(d.oi.total[4],2)}。列出前 ${ex.length} 家。CME 為受監管期貨，數字更新較慢。來源：<a href="${d.oi.url}">${esc(d.oi.src)}</a>，${esc(d.oi.t)}。`;
+ $('#dvLiqW').innerHTML=['1 小時','4 小時','12 小時','24 小時'].map((t,i)=>`<button class="chip ${i===dvLiqW?'on':''}" data-lw="${i}">${t}</button>`).join('');
+ liqRender();
+ const er=d.etf.rows,emx=Math.max(...er.map(r=>Math.abs(r[4])));
+ $('#dvEtf').innerHTML=er.map(r=>{const v=r[4],w=Math.abs(v)/emx*100;return`<div class="bar"><span>${r[0]}</span><span class="neg">${v<0?`<i style="width:${w}%;background:var(--dn)"></i>`:''}</span><span>${v>0?`<i style="width:${w}%;background:var(--up)"></i>`:''}</span><span class="${cl(v)}" style="text-align:right">${v>0?'+':''}${v.toFixed(1)}</span></div>`}).join('');
+ const c=d.etf.cum,f=v=>`<span class="${cl(v)}">${v>0?'+':''}${v.toLocaleString('en-US',{maximumFractionDigits:1})}</span>`;
+ $('#dvEtfT').innerHTML=`<thead><tr><th class="l">日期</th><th>IBIT</th><th>FBTC</th><th>GBTC</th><th>全部</th></tr></thead><tbody>${er.slice().reverse().map(r=>`<tr><td class="l">${r[0]}</td><td>${f(r[1])}</td><td>${f(r[2])}</td><td>${f(r[3])}</td><td><b>${f(r[4])}</b></td></tr>`).join('')}<tr><td class="l">上市以來累計</td><td>${f(c[0])}</td><td>${f(c[1])}</td><td>${f(c[2])}</td><td><b>${f(c[3])}</b></td></tr></tbody>`;
+ $('#dvEtfNote').innerHTML=`正值為淨流入、負值為淨流出，單位百萬美元；「全部」含其他 ETF。近 10 個交易日合計 ${etfSum().toFixed(1)}。來源：<a href="${d.etf.url}">${esc(d.etf.src)}</a>，${esc(d.etf.t)}。`}
+function perpRender(){const d=D.deriv.perp,k={oi:r=>-r[3],fr:r=>-r[6],ch:r=>-r[5]}[dvSortK];
+ const rows=d.rows.slice().sort((a,b)=>k(a)-k(b));
+ $('#dvPerp').innerHTML=`<thead><tr><th class="l">幣種</th><th>價格</th><th>未平倉量</th><th>1 小時</th><th>24 小時</th><th>資金費率（8 小時）</th><th>年化</th><th>24 小時成交量</th><th>成交 ÷ 未平倉</th></tr></thead><tbody>${rows.map(r=>`<tr><td class="l"><b>${r[0]}</b> <small class="mut">${esc(r[1])}</small></td><td>${r[2]==null?'<span class="mut">—</span>':fp(r[2])}</td><td>${fb(r[3])}</td><td>${pcs(r[4])}</td><td>${pcs(r[5])}</td><td>${frs(r[6])}</td><td>${pcs(r[6]*3*365,1)}</td><td>${fb(r[7])}</td><td>${(r[7]/r[3]).toFixed(1)} 倍</td></tr>`).join('')}</tbody>`;
+ $('#dvPerpNote').innerHTML=`資金費率為正：多單付費給空單，代表做多較擁擠；為負則相反。年化 = 每 8 小時費率 × 3 × 365，只是換算參考。成交 ÷ 未平倉越高，代表短線換手越頻繁。PEPE 合約的計價單位與現貨不同，所以不顯示價格。表中只列加密貨幣，來源頁另有股票與商品合約。來源：<a href="${d.url}">${esc(d.src)}</a>，${esc(d.t)}。`}
+function liqRender(){const d=D.deriv.liq,w=dvLiqW+2;
+ $('#dvLiq').innerHTML=`<thead><tr><th class="l">幣種</th><th>多單</th><th>空單</th><th class="l">比例</th></tr></thead><tbody>${d.rows.map(r=>{const[L,Sx]=r[w],t=L+Sx||1;return`<tr><td class="l"><b>${r[0]}</b></td><td>${fb(L)}</td><td>${fb(Sx)}</td><td class="l"><div class="ls" title="多單 ${(L/t*100).toFixed(0)}%"><i style="width:${L/t*100}%;background:var(--dn)"></i><i style="width:${Sx/t*100}%;background:var(--up)"></i></div></td></tr>`}).join('')}</tbody>`;
+ $('#dvLiqNote').innerHTML=`多單爆倉：價格下跌時做多部位被強制平倉；空單爆倉則是價格上漲時。來源：<a href="${d.url}">${esc(d.src)}</a>，${esc(d.t)}。`}
+
+/* ---------- news ---------- */
+let nwCat='全部';
+const NCAT={'市場':'#0a5cff','衍生品':'#8b5cf6','安全':'#e6261f','監管':'#d99a00','機構':'#00a05a','技術':'#0e9aa7'};
+function nItem(n,short){const[dt,src,cat,ti,sm,u]=n;return`<article class="nitem"><div class="nmeta"><span class="tag" style="border-color:${NCAT[cat]||'var(--line)'};color:${NCAT[cat]||'var(--mut)'}">${esc(cat)}</span><span>${esc(dt.slice(5).replace('-','/'))}</span><a href="${esc(u)}">${esc(src)}</a></div><h4>${esc(ti)}</h4>${short?'':`<p>${esc(sm)}</p>`}</article>`}
+function vNews(){const N=D.news;
+ $('#nwMeta').textContent=`共 ${N.items.length} 則，${N.t}。涵蓋 12 月 10 日到 12 日。`;
+ const cats=['全部',...Object.keys(NCAT).filter(c=>N.items.some(i=>i[2]===c))];
+ $('#nwCats').innerHTML=cats.map(c=>`<button class="chip ${c===nwCat?'on':''}" data-c="${c}">${c}${c==='全部'?'':' '+N.items.filter(i=>i[2]===c).length}</button>`).join('');
+ $('#nwList').innerHTML=N.items.filter(i=>nwCat==='全部'||i[2]===nwCat).map(i=>nItem(i)).join('')}
+
+/* ---------- about ---------- */
+function vAbout(){
+ const R=[['10 個主要幣日線（開高低收、成交量）','Alpha Vantage',D.histT,'https://www.alphavantage.co/'],['前 50 大市值、成交量、總市值、主導率','CoinGecko 首頁',D.global.t,'https://www.coingecko.com/'],['市值交叉核對、流通量','CoinMarketCap 首頁','2026-12-13 00:35（台北）','https://coinmarketcap.com/'],['恐懼與貪婪指數','Alternative.me',D.fng.t,'https://alternative.me/crypto/fear-and-greed-index/'],['美元兌新台幣','Alpha Vantage',D.fx.t,'https://www.alphavantage.co/'],['永續合約未平倉量、資金費率',D.deriv.perp.src,D.deriv.perp.t,D.deriv.perp.url],['比特幣各交易所未平倉量',D.deriv.oi.src,D.deriv.oi.t,D.deriv.oi.url],['爆倉金額',D.deriv.liq.src,D.deriv.liq.t,D.deriv.liq.url],['比特幣現貨 ETF 資金流',D.deriv.etf.src,D.deriv.etf.t,D.deriv.etf.url],['新聞','Cointelegraph、CryptoTicker、ForkLog',D.news.t,'https://cointelegraph.com/']];
+ $('#srcTable').innerHTML=`<thead><tr><th class="l">資料</th><th class="l">來源</th><th class="l">時間</th></tr></thead><tbody>${R.map(([a,b,t,u])=>`<tr><td class="l" style="white-space:normal">${a}</td><td class="l"><a href="${u}">${b}</a></td><td class="l">${t}</td></tr>`).join('')}</tbody>`;
+}
+
+/* ---------- routing & events ---------- */
+const VIEWS={overview:vOverview,market:vMarket,deriv:vDeriv,news:vNews,coin:vCoin,compare:vCompare,cycle:vCycle,heatmap:vHeat,portfolio:vPort,tools:vTools,about:vAbout};
+let curView='overview';
+function route(){if(!D)return;let h=location.hash.slice(1)||'overview';if(h.startsWith('coin-')){const s=h.slice(5).toUpperCase();if(D.coins[s])curCoin=s;h='coin'}if(!VIEWS[h])h='overview';curView=h;
+ killCharts();$$('main>section').forEach(s=>s.hidden=s.id!=='v-'+h);$$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h));
+ try{VIEWS[h]()}catch(e){console.error(e)}
+ const on=$('#nav a.on');if(on)on.scrollIntoView({block:'nearest',inline:'center'})}
+function rerender(){const y=scrollY;route();scrollTo(0,y)}
+function segs(){$$('#curSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===cur));$$('#colSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===cmode));
+ document.documentElement.style.setProperty('--up',UPC());document.documentElement.style.setProperty('--dn',DNC())}
+$('#curSeg').addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;cur=v;LS.set('cur',v);segs();rerender()});
+$('#colSeg').addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;cmode=v;LS.set('cmode',v);segs();rerender()});
+$('#perfTabs').addEventListener('click',e=>{const k=e.target.dataset.k;if(k){perfK=k;perfRender()}});
+$('#mkCats').addEventListener('click',e=>{const c=e.target.dataset.c;if(c){mkCat=c;vMarket()}});
+$('#mkQ').addEventListener('input',mkRender);$('#mkShow').addEventListener('change',mkRender);
+$('#mkTable').addEventListener('click',e=>{const k=e.target.closest('th')?.dataset.k;if(k){mkSort={k,d:mkSort.k===k?-mkSort.d:(k==='r'||k==='n'||k==='cat'?1:-1)};mkRender()}});
+document.addEventListener('click',e=>{const w=e.target.closest('[data-w]');if(!w)return;const s=w.dataset.w;watch.has(s)?watch.delete(s):watch.add(s);LS.set('watch',[...watch]);if(curView==='market')mkRender();else if(curView==='portfolio')vPort()});
+$('#coinPick').addEventListener('click',e=>{const s=e.target.dataset.s;if(s)location.hash='coin-'+s.toLowerCase()});
+$('#cRange').addEventListener('click',e=>{const r=e.target.dataset.r;if(r){cRange=r;LS.set('crange',r);vCoin()}});
+$('#cOpt').addEventListener('click',e=>{const o=e.target.dataset.o;if(o){cOpts.has(o)?cOpts.delete(o):cOpts.add(o);LS.set('copts',[...cOpts]);vCoin()}});
+$('#cStar').addEventListener('click',()=>{watch.has(curCoin)?watch.delete(curCoin):watch.add(curCoin);LS.set('watch',[...watch]);vCoin()});
+$('#cmpPick').addEventListener('click',e=>{const s=e.target.dataset.s;if(!s)return;if(cmpSel.has(s)){if(cmpSel.size>1)cmpSel.delete(s)}else cmpSel.add(s);LS.set('cmp',[...cmpSel]);vCompare()});
+$('#cmpRange').addEventListener('click',e=>{const r=e.target.dataset.r;if(r){cmpR=r;vCompare()}});
+$('#trOpt').addEventListener('click',e=>{const t=e.target.dataset.t;if(t){trNoStable=t==='true';vHeat()}});
+$('#pfForm').addEventListener('submit',e=>{e.preventDefault();const q=+$('#pfQty').value,c=+$('#pfCost').value;if(!(q>0)||!(c>=0))return;port.push({s:$('#pfCoin').value,q,c:c/fx()});LS.set('port',port);$('#pfQty').value='';$('#pfCost').value='';vPort()});
+$('#pfTable').addEventListener('click',e=>{const i=e.target.dataset.del;if(i==null)return;lastDel={i:+i,p:port[+i]};port.splice(+i,1);LS.set('port',port);vPort()});
+$('#pfUndo').addEventListener('click',e=>{if(e.target.id!=='undo'||!lastDel)return;port.splice(lastDel.i,0,lastDel.p);lastDel=null;LS.set('port',port);vPort()});
+['cvAmt','cvCoin','cvTwd'].forEach(id=>$('#'+id).addEventListener('input',conv));
+['dcCoin','dcAmt','dcFreq','dcStart'].forEach(id=>$('#'+id).addEventListener('change',dca));
+$('#dvSort').addEventListener('click',e=>{const k=e.target.dataset.k;if(k){dvSortK=k;$$('#dvSort .chip').forEach(b=>b.classList.toggle('on',b.dataset.k===k));perpRender()}});
+$('#dvLiqW').addEventListener('click',e=>{const w=e.target.dataset.lw;if(w!=null){dvLiqW=+w;$$('#dvLiqW .chip').forEach(b=>b.classList.toggle('on',b.dataset.lw===w));liqRender()}});
+$('#nwCats').addEventListener('click',e=>{const c=e.target.dataset.c;if(c){nwCat=c;vNews()}});
+addEventListener('hashchange',route);
+new MutationObserver(()=>rerender()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>rerender());
+
+async function load(){
+ try{const r=await fetch('data.json');const rd=r.body.getReader();const parts=[];let got=0;
+  for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('#loading').textContent=`正在載入行情資料… ${(got/1024).toFixed(0)} KB`}
+  const buf=new Uint8Array(got);let o=0;parts.forEach(p=>{buf.set(p,o);o+=p.length});D=JSON.parse(new TextDecoder().decode(buf))}
+ catch(e){$('#loading').textContent='資料載入失敗，請重新整理頁面。';return}
+ if(typeof LightweightCharts==='undefined'){$('#loading').textContent='圖表元件載入失敗，請重新整理頁面。';return}
+ $('#loading').remove();segs();tro.observe($('#tree'));
+ $('#foot').textContent=`非投資建議。歷史價格截至 ${D.histT}；行情快照 ${D.global.t}。報價以美元為準，新台幣以 ${D.fx.usdtwd.toFixed(2)} 換算。`;
+ route()}
+load();
+}
+</script>
+</body>
+</html>
