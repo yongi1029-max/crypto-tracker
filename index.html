@@ -137,7 +137,7 @@ footer{border-top:6px solid var(--blue);padding:22px 0 40px;font-size:13px;color
   </div>
   <div class="grid2" style="margin-top:16px">
    <div class="card"><div class="row" style="justify-content:space-between"><h3>主要幣種漲跌</h3><div class="chips" id="perfTabs" style="margin:0"></div></div><div class="bars" id="perfBars"></div></div>
-   <div class="ai">
+   <div class="ai" id="ntMarket">
     <h3>市場解析（2026 年 12 月 13 日）</h3>
     <p><b>結論：市場處於深度回檔後的極度恐懼區，近一週出現小幅反彈，但中期趨勢仍偏空。</b></p>
     <ul>
@@ -173,7 +173,7 @@ footer{border-top:6px solid var(--blue);padding:22px 0 40px;font-size:13px;color
  <h2>衍生品市場</h2>
  <p class="mut">永續合約的資金費率、未平倉量、爆倉金額，加上美國比特幣現貨 ETF 資金流，用來看槓桿與資金的溫度。</p>
  <div class="stat" id="dvKpi" style="margin:12px 0 16px"></div>
- <div class="ai">
+ <div class="ai" id="ntDeriv">
   <h3>衍生品解讀（2026 年 12 月 13 日）</h3>
   <p><b>結論：槓桿在 12 月上旬已大量出清，目前衍生品情緒接近中性，沒有過熱跡象，但現貨 ETF 資金仍偏流出。</b></p>
   <ul>
@@ -200,7 +200,7 @@ footer{border-top:6px solid var(--blue);padding:22px 0 40px;font-size:13px;color
 <section id="v-news" hidden><div class="wrap" style="max-width:960px">
  <h2>加密貨幣新聞</h2>
  <p class="mut" id="nwMeta"></p>
- <div class="ai" style="margin:12px 0 16px">
+ <div class="ai" id="ntWeek" style="margin:12px 0 16px">
   <h3>本週重點</h3>
   <ul>
    <li><b>總經壓力：</b>12 月 10 日聯準會會議偏鷹、通膨數據壓抑降息預期，比特幣跌破 5 萬美元，11 日再受 AI 融資疑慮拖累跌破 4.7 萬。</li>
@@ -411,7 +411,7 @@ function gauge(v){const segs=[[0,25,'#e6261f'],[25,45,'#ff7a1a'],[45,55,'#ffb400
  return`<svg class="gauge" viewBox="0 0 220 130" width="100%" style="max-width:320px;display:block;margin:auto" role="img" aria-label="恐懼貪婪指數 ${v}">${arcs}<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="6" fill="currentColor"/><text x="${cx}" y="${cy-26}" text-anchor="middle" font-size="30" font-weight="800">${v}</text><text x="${cx}" y="${cy+22}" text-anchor="middle" font-size="14">${fngLabel(v)}</text></svg>`}
 function vOverview(){
  const b=S('BTC'),g=D.global,F=D.fng;
- $('#ovTitle').textContent=`極度恐懼中的反彈：比特幣 ${fp(b.p)}，距高點仍低 ${Math.abs(b.dd).toFixed(0)}%`;
+ $('#ovTitle').textContent=`${(D.notes&&D.notes.headline)||'極度恐懼中的反彈'}：比特幣 ${fp(b.p)}，距高點仍低 ${Math.abs(b.dd).toFixed(0)}%`;
  $('#ovSub').textContent=`比特幣 7 天 ${pc(b.r7)}、30 天 ${pc(b.r30)}；資料截至 ${D.histT}`;
  $('#ovKpi').innerHTML=[['總市值',fb(g.mcap),g.src+' · '+g.t],['24 小時成交量',fb(g.vol),g.src],['比特幣主導率',g.btcDom+'%','以太幣 '+g.ethDom+'%'],['恐懼貪婪指數',F.now+' '+fngLabel(F.now),'上月 '+F.month],['美元兌新台幣',D.fx.usdtwd.toFixed(2),D.fx.t]].map(([a,v,s])=>`<div class="kpi"><span>${a}</span><b>${esc(v)}</b><span class="mut">${esc(s)}</span></div>`).join('');
  const ch=mk('ovChart'),{o}=candle(ch,'BTC',365),c=ser('BTC'),n=c.close.length,f=fx();
@@ -697,13 +697,17 @@ addEventListener('hashchange',route);
 new MutationObserver(()=>rerender()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>rerender());
 
+function renderNote(id,n){const el=$('#'+id);if(!el||!n||!n.title)return;el.textContent='';const mkEl=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+ el.append(mkEl('h3','',n.title));if(n.lead){const p=mkEl('p');p.append(mkEl('b','',n.lead));el.append(p)}
+ const ul=mkEl('ul');for(const[l,t]of n.items||[]){const li=mkEl('li');if(l)li.append(mkEl('b','',l+'：'));li.append(t);ul.append(li)}el.append(ul);
+ if(n.foot)el.append(mkEl('p','sm mut',n.foot))}
 async function load(){
  try{const r=await fetch('data.json');const rd=r.body.getReader();const parts=[];let got=0;
   for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('#loading').textContent=`正在載入行情資料… ${(got/1024).toFixed(0)} KB`}
   const buf=new Uint8Array(got);let o=0;parts.forEach(p=>{buf.set(p,o);o+=p.length});D=JSON.parse(new TextDecoder().decode(buf))}
  catch(e){$('#loading').textContent='資料載入失敗，請重新整理頁面。';return}
  if(typeof LightweightCharts==='undefined'){$('#loading').textContent='圖表元件載入失敗，請重新整理頁面。';return}
- $('#loading').remove();segs();tro.observe($('#tree'));
+ $('#loading').remove();if(D.notes){renderNote('ntMarket',D.notes.market);renderNote('ntDeriv',D.notes.deriv);renderNote('ntWeek',D.notes.week)}segs();tro.observe($('#tree'));
  $('#foot').textContent=`非投資建議。歷史價格截至 ${D.histT}；行情快照 ${D.global.t}。報價以美元為準，新台幣以 ${D.fx.usdtwd.toFixed(2)} 換算。`;
  route()}
 load();

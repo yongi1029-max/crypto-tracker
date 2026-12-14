@@ -11,6 +11,7 @@
 - `index.html`：網頁本體
 - `data.json`：所有資料
 - `lwc.js`：TradingView Lightweight Charts 4.1.3（Apache-2.0）
+- `tools/`：每日更新用的程式與步驟
 
 ## 資料來源
 Alpha Vantage（日線、匯率）、CoinGecko（市值、衍生品）、alternative.me（恐懼貪婪指數）、CoinGlass（未平倉、爆倉）、Farside（ETF 資金流）、Cointelegraph 等媒體（新聞，以繁體中文改寫）。
@@ -19,11 +20,10 @@ Alpha Vantage（日線、匯率）、CoinGecko（市值、衍生品）、alterna
 每天台北時間 09:30 左右更新一次 `data.json` 與頁面文字。抓不到的資料保留舊值，並標示舊的時間，不會編造數字。
 
 ### 更新步驟
-1. 日線：Alpha Vantage `DIGITAL_CURRENCY_DAILY`（market=USD），依序 BTC ETH XRP SOL DOGE ADA AVAX DOT LTC LINK，一次一個（免費版每秒 1 次、每天 25 次）。
-2. 匯率：Alpha Vantage `CURRENCY_EXCHANGE_RATE` USD→TWD。
-3. 市值前 50、總市值、主導率：CoinGecko 首頁（漲跌幅沒有正負號時不顯示）。
-4. 恐懼貪婪：alternative.me。
-5. 衍生品：CoinGecko 衍生品頁、CoinGlass 比特幣未平倉與爆倉頁、Farside 比特幣 ETF 頁。
-6. 新聞：挑最近 2–3 天 10–15 則，以繁體中文改寫；只連結實際讀過的頁面。
-7. 重建 `data.json`，更新頁面中「市場解析」「衍生品解讀」「本週重點」三段文字與日期。
-8. 自動測試頁面沒有錯誤後，推送到 `main`，GitHub Pages 會自動更新。
+完整步驟與工具都在 `tools/`：
+- `tools/UPDATE.md`：每日更新步驟
+- `tools/merge.py`：把當天擷取的資料合併進 `data.json`
+- `tools/stats.py`：計算報酬、均線、RSI、波動，供撰寫解讀
+- `tools/test.js`：用 jsdom 檢查頁面沒有錯誤
+
+「市場解析」「衍生品解讀」「本週重點」三段文字放在 `data.json` 的 `notes`，網頁載入時顯示。
