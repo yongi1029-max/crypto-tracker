@@ -48,5 +48,5 @@ merge.py 印「錯誤」或測試輸出有 `PAGE ERROR` / `WIN ERROR` 就停，�
 ## 4. 發布
 1. 檢查要推的內容沒有私人資訊（姓名、email、金鑰、token）。
 2. `git add data.json index.html && git commit -m "每日更新 YYYY-MM-DD"`（只有 data.json 有變也可以），`git -c push.negotiate=true push origin main`。不要 force push，不要改 repo 或 Pages 設定。GitHub Pages 1–2 分鐘後自動更新。
-3. 私人預覽：用 publish_files 把 index.html、data.json、lwc.js 發布到同一個 artifact（slug 7LpWcXBtboiGRxJrrz3Hzw，維持私人，不改分享設定）。
+3. 私人預覽：publish_files 只能附加工作目錄（`pwd`）底下的檔案，所以先 `mkdir -p "$PWD/pub" && cp index.html data.json "$PWD/pub/"`，再用 publish_files 把這兩個檔案發布到同一個 artifact（slug 7LpWcXBtboiGRxJrrz3Hzw，lwc.js 不用重傳；維持私人，不改分享設定）。
 4. 驗證：`gh api repos/yongi1029-max/crypto-tracker/commits/main` 看最新 commit；WebFetch https://yongi1029-max.github.io/crypto-tracker/data.json 確認 `histT` 或 `global.t` 是這次的時間（Pages 快取可能延遲幾分鐘）。
