@@ -462,7 +462,7 @@ function vCoin(){
  const x=S(curCoin),c=ser(curCoin);
  $('#cName').textContent=`${c.name}（${curCoin}）`;
  $('#cPrice').innerHTML=`${fp(x.p)} <span style="font-size:.5em" class="${cl(x.r1)}">${pc(x.r1,2)}</span>`;
- $('#cSub').textContent=`${cur==='USD'?'約 '+fp(x.p,'TWD'):'約 '+fp(x.p,'USD')} · 日線資料 ${c.start} 起 · 最新 ${c._d[c._d.length-1]}（UTC 當日進行中）`;
+ $('#cSub').textContent=`${cur==='USD'?'約 '+fp(x.p,'TWD'):'約 '+fp(x.p,'USD')} · 日線資料 ${c.start} 起 · 最新 ${c._d[c._d.length-1]}（UTC 日線）`;
  const st=$('#cStar');st.textContent=watch.has(curCoin)?'★':'☆';st.classList.toggle('on',watch.has(curCoin));
  coinChart();coinStats(x,c);coinHeat(c)}
 function coinChart(){
@@ -650,7 +650,7 @@ let nwCat='全部';
 const NCAT={'市場':'#0a5cff','衍生品':'#8b5cf6','安全':'#e6261f','監管':'#d99a00','機構':'#00a05a','技術':'#0e9aa7'};
 function nItem(n,short){const[dt,src,cat,ti,sm,u]=n;return`<article class="nitem"><div class="nmeta"><span class="tag" style="border-color:${NCAT[cat]||'var(--line)'};color:${NCAT[cat]||'var(--mut)'}">${esc(cat)}</span><span>${esc(dt.slice(5).replace('-','/'))}</span><a href="${esc(u)}">${esc(src)}</a></div><h4>${esc(ti)}</h4>${short?'':`<p>${esc(sm)}</p>`}</article>`}
 function vNews(){const N=D.news;
- $('#nwMeta').textContent=`共 ${N.items.length} 則，${N.t}。涵蓋 12 月 10 日到 12 日。`;
+ {const ds=N.items.map(i=>i[0]).sort(),f=d=>`${+d.slice(5,7)} 月 ${+d.slice(8,10)} 日`;$('#nwMeta').textContent=`共 ${N.items.length} 則，${N.t}。涵蓋 ${f(ds[0])}到 ${f(ds[ds.length-1])}。`;}
  const cats=['全部',...Object.keys(NCAT).filter(c=>N.items.some(i=>i[2]===c))];
  $('#nwCats').innerHTML=cats.map(c=>`<button class="chip ${c===nwCat?'on':''}" data-c="${c}">${c}${c==='全部'?'':' '+N.items.filter(i=>i[2]===c).length}</button>`).join('');
  $('#nwList').innerHTML=N.items.filter(i=>nwCat==='全部'||i[2]===nwCat).map(i=>nItem(i)).join('')}
