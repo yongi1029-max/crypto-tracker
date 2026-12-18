@@ -30,7 +30,7 @@ def read_candles(path):
         obj = json.loads(raw)
         if 'error' in obj:
             fail(f'{path} 是錯誤回應：{str(obj["error"])[:200]}')
-        raw = obj.get('result', '')
+        raw = obj.get('result') or obj.get('sample_data', '')  # 輸出太大時工具存成 preview 格式，sample_data 含近 2 年日線
         if not isinstance(raw, str):
             fail(f'{path} 不是 CSV 格式')
     rows = list(csv.DictReader(io.StringIO(raw)))

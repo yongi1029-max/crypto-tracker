@@ -11,6 +11,7 @@
 ## 1. 擷取資料（抓不到的就略過，保留舊值與舊時間，絕不編造或推估）
 1. 日線：Alpha Vantage `DIGITAL_CURRENCY_DAILY`（market=USD），依序 BTC ETH XRP SOL DOGE ADA AVAX DOT LTC LINK，一次一個。
    - 輸出很大時，工具結果會寫明完整內容存在哪個檔案；把那個路徑記進 input.json 的 `candles`。
+     那個檔案可能是 `{"preview":true, "sample_data": "<csv>"}` 格式（約近 2 年日線），merge.py 會直接讀 `sample_data`。
    - 免費額度每天 25 次，而且跟其他每日報表共用。回 `rate_limit` 就停止抓日線，這次不更新日線，不要改用別的來源。
 2. 匯率：Alpha Vantage `CURRENCY_EXCHANGE_RATE` USD→TWD（額度用完就略過）。
 3. 市值前 50、總市值、24h 成交量、BTC/ETH 主導率：WebFetch https://www.coingecko.com/ 。
