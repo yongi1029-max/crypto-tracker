@@ -54,8 +54,8 @@ setTimeout(async()=>{
  w.document.querySelector('#curSeg button[data-v=USD]').click();await new Promise(r=>setTimeout(r,30));
  w.location.hash='news';await new Promise(r=>setTimeout(r,60));
  console.log('news items',D.querySelectorAll('#nwList .nitem').length);
- D.querySelector('#nwCats [data-c="安全"]').click();await new Promise(r=>setTimeout(r,20));
- console.log('security items',D.querySelectorAll('#nwList .nitem').length);
+ {const cb=[...D.querySelectorAll('#nwCats [data-c]')];const c=cb[cb.length-1];c.click();await new Promise(r=>setTimeout(r,20));
+ console.log('category',c.dataset.c,'items',D.querySelectorAll('#nwList .nitem').length);}
  w.location.hash='overview';await new Promise(r=>setTimeout(r,60));
  console.log('ov der',D.querySelector('#ovDer').textContent.replace(/\s+/g,' ').slice(0,140),'ov news',D.querySelectorAll('#ovNews .nitem').length);
  w.location.hash='about';await new Promise(r=>setTimeout(r,60));
